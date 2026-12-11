@@ -26,7 +26,7 @@ The old assistant pasted the *whole* help guide into every question it sent to t
 | Cost per 1,000 customer questions | ₹53.47 | **₹12.67** (76% cheaper) |
 | Average reply time | 1.12 s | **0.75 s** |
 | Good answers out of 15 (checked by an AI judge, 3 runs) | 13.3 | **14.7** |
-| Good answers out of 15 (checked by hand) | *being scored* | *being scored* |
+| Good answers out of 15 (checked by hand) | 13 | **15** |
 
 Every number comes from real, saved test runs. Nothing is estimated. If a number isn't measured yet, it says so (TODO).
 
@@ -198,14 +198,14 @@ Prices per 1M tokens (Groq, read 2026-12-11, sources in `config/pricing.yaml`): 
 
 | Version | Avg input tokens | Avg output tokens | Est. cost / 1,000 questions (₹) | Avg latency (s) | p95 latency (s) | Good answers, LLM judge (/15, mean of 3 runs) | Good answers, by hand (/15) |
 |---|---|---|---|---|---|---|---|
-| Baseline | 1349 | 184 | 53.47 | 1.12 | 1.57 | 13.3 (runs: 13, 14, 13) | TODO (scoring by hand) |
-| Mine | 364 | 162 | 12.67 | 0.75 | 1.64 | **14.7** (runs: 15, 14, 15) | TODO (scoring by hand) |
+| Baseline | 1349 | 184 | 53.47 | 1.12 | 1.57 | 13.3 (runs: 13, 14, 13) | 13/15 |
+| Mine | 364 | 162 | 12.67 | 0.75 | 1.64 | **14.7** (runs: 15, 14, 15) | **15/15** |
 
 - **76% cheaper** (₹53.47 → ₹12.67 per 1,000 questions), 73% fewer input tokens, faster on average (1.12 s → 0.75 s), **and better answers** (judge: 13.3 → 14.7 out of 15).
 - 27% of questions (order status, off-topic, unanswerable) now get a fixed reply with **no LLM call**, and 30 of the 33 LLM answers go to the small `gpt-oss-20b` model.
 - **Quality came first, cost second.** Mine sends more tokens than a bare-minimum version would: a longer system prompt with answer-quality rules, and for health questions the caffeine and decaf facts as well as the "consult your doctor" rule. An earlier version was cheaper (₹7.69 per 1,000, in the first commit's `eval/results.md`) but missed things like "food, not medicine" or the storage temperature, so I paid for completeness. See [AI_NOTES.md](AI_NOTES.md).
 - **Where each version fails** (judge, all runs): the baseline fails the pregnancy question in all 3 runs (it leaves out "Daily Brew products are food, not medicine") and, in 2 of 3 runs, the angry customer (it promises a refund, which `eval/expected.md` forbids). Mine fails once in 45 answers: in one run of the Hinglish shelf-life question ("cold brew kitne din chalega?") it says "7 days after opening" but leaves out "keep it refrigerated". I didn't tune the prompt to that single test question (that would be fitting the test, not improving the bot), so it stays in the numbers.
-- **The judge:** `gemini-3.6-flash` scored every answer of every version against the MUST / MUST NOT lists in `eval/expected.md` (a different model family from the one being judged, so it isn't grading itself). The by-hand column is filled from `eval/score_by_hand.py`, which hides the judge's verdict while you score.
+- **The judge:** `gemini-3.6-flash` scored every answer of every version against the MUST / MUST NOT lists in `eval/expected.md` (a different model family from the one being judged, so it isn't grading itself). The by-hand column is filled from `eval/score_by_hand.py`, which hides the judge's verdict while you score. By hand, the baseline loses Q3 (no "food, not medicine") and Q6 (promises the angry customer a refund); the judge agreed with the hand score on all 30 hand-scored answers.
 - 0 answers cut off at `max_tokens`; 0 rate-limit retries in the baseline and mine rows (answers that hit a retry were re-run, so latency is clean).
 
 ### Ablation (each step's effect)
