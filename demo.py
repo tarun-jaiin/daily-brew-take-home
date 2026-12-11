@@ -74,6 +74,9 @@ def markdown_to_html(md: str) -> str:
                 items.append(f"<li>{inline(lines[i][2:])}</li>")
                 i += 1
             out.append(f"<ul>{''.join(items)}</ul>")
+        elif line.startswith("_") and line.rstrip().endswith("_") and len(line.strip()) > 2:  # _whole-line note_
+            out.append(f'<p class="note"><em>{inline(line.strip()[1:-1])}</em></p>')
+            i += 1
         elif line.strip():
             out.append(f"<p>{inline(line)}</p>")
             i += 1
@@ -89,17 +92,25 @@ def results_page() -> str:
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Brew Buddy results · Daily Brew</title>
 <style>
-body {{ margin: 0; font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1d1510; background: #f7f2ec; }}
-.top {{ display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; align-items: center; padding: .9rem 1.25rem; background: #120c08; color: #f4ece2; }}
-.top a {{ color: inherit; text-decoration: none; font-weight: 600; }} .top a[aria-current] {{ text-decoration: underline; text-underline-offset: 5px; }}
-.top .logo {{ font-size: 1.15rem; margin-right: auto; }}
-main {{ max-width: 1100px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }}
-h1 {{ font-size: 2rem; letter-spacing: -.02em; }} h2 {{ margin-top: 2.2rem; }}
-.table {{ overflow-x: auto; background: #fff; border: 1px solid rgba(29,21,16,.1); border-radius: 14px; }}
-table {{ border-collapse: collapse; width: 100%; font-size: .9rem; }}
-th, td {{ padding: .55rem .7rem; border-bottom: 1px solid rgba(29,21,16,.08); text-align: left; vertical-align: top; }}
-th {{ background: #f1e9df; }} code {{ background: #efe6db; padding: .05rem .3rem; border-radius: 5px; }}
-pre {{ background: #1d1510; color: #f4ece2; padding: 1rem; border-radius: 12px; overflow-x: auto; }}
+body {{ margin: 0; font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; color: #1d1510; background: #f5f1ec; -webkit-font-smoothing: antialiased; }}
+.top {{ display: flex; flex-wrap: wrap; gap: .4rem .3rem; align-items: center; padding: .85rem 1.5rem; background: linear-gradient(180deg, #2a1c12, #17100b); color: #f6efe7; border-bottom: 3px solid #d9a86c; }}
+.top a {{ color: inherit; text-decoration: none; font-weight: 600; padding: .35rem .9rem; border-radius: 999px; opacity: .8; }}
+.top a:hover {{ opacity: 1; }} .top a[aria-current] {{ opacity: 1; background: #f6efe7; color: #17100b; }}
+.top .logo {{ font-size: 1.15rem; margin-right: auto; opacity: 1; padding-left: 0; display: flex; align-items: center; gap: .55rem; }}
+.top .logo::before {{ content: "DB"; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: #d9a86c; color: #1a110a; font-size: .78rem; font-weight: 800; }}
+main {{ max-width: 1100px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }}
+h1 {{ font-size: 2.2rem; letter-spacing: -.025em; line-height: 1.15; margin: .5rem 0 1rem; }}
+h2 {{ margin-top: 2.6rem; font-size: 1.35rem; letter-spacing: -.01em; padding-left: .8rem; border-left: 4px solid #d9a86c; }}
+h3 {{ margin-top: 1.8rem; }} .note {{ color: #6b5f57; font-size: .9rem; }}
+p, li {{ max-width: 78ch; }}
+.table {{ overflow-x: auto; background: #fff; border: 1px solid #ece5dd; border-radius: 16px; box-shadow: 0 1px 2px rgba(31,26,23,.05), 0 10px 28px -16px rgba(31,26,23,.22); margin: 1rem 0; }}
+table {{ border-collapse: collapse; width: 100%; min-width: 680px; font-size: .9rem; font-variant-numeric: tabular-nums; }}
+th, td {{ padding: .65rem .85rem; border-bottom: 1px solid #ece5dd; text-align: left; vertical-align: top; }}
+tbody tr:last-child td {{ border-bottom: 0; }} tbody tr:hover {{ background: #fcfaf7; }}
+th {{ background: #faf7f3; font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; color: #6b5f57; }}
+code {{ background: #f3e9dd; color: #7a3f0e; padding: .08rem .35rem; border-radius: 6px; font-size: .88em; }}
+pre {{ background: #1d1510; color: #f4ece2; padding: 1.1rem 1.2rem; border-radius: 14px; overflow-x: auto; }} pre code {{ background: none; color: inherit; padding: 0; }}
+blockquote {{ margin: 1rem 0; padding: .8rem 1.1rem; background: #fbefe2; border-left: 4px solid #d9a86c; border-radius: 0 12px 12px 0; }}
 </style></head><body>
 <nav class="top" aria-label="Demo"><a class="logo" href="/">Daily Brew</a><a href="/?product=classic-cold-brew">Store</a>
 <a href="/support/">Support tool</a><a href="/results/" aria-current="page">Results</a></nav>
