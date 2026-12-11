@@ -28,6 +28,8 @@ The old assistant pasted the *whole* help guide into every question it sent to t
 
 Every number comes from real, saved test runs. Nothing is estimated. If a number isn't measured yet, it says so (TODO).
 
+**Live product page (no install):** https://tarun-jaiin.github.io/daily-brew-take-home/. Switch Classic / Hazelnut in the top menu and scroll through the 3D scenes. The chat, support tool and results page need the small Python server below, so they only appear when you run it yourself.
+
 **See it yourself (about 5 minutes)**
 1. Install Python 3.11+ and get a free key from [Groq](https://console.groq.com) (only the chat needs it).
 2. In a terminal, in this folder:
