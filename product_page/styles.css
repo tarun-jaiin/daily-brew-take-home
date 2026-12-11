@@ -379,10 +379,14 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(4.5rem, 
 .error-box h1 { font-size: 1.4rem; }
 .site-footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 4rem 1rem 1rem; }
 
-.error-box { background: #fff1ef; border: 1px solid #e0705f; color: #6b1d12; border-radius: var(--radius); padding: 1.25rem; margin: 2rem 1.25rem; }
-.error-box h1 { font-size: 1.4rem; }
-.site-footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 4rem 1rem 1rem; }
-.credit { font-size: .78rem; }
+.contact { display: grid; justify-items: center; gap: .5rem; margin-bottom: 1.5rem; }
+.contact-name { margin: 0; font-weight: 650; color: var(--ink); font-size: 1rem; letter-spacing: -.01em; }
+.contact-links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+.contact-links a {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 1rem; border-radius: 999px; text-decoration: none;
+  color: var(--ink); background: var(--surface); border: 1px solid var(--line); font-weight: 600; font-size: .88rem;
+}
+.contact-links a:hover { border-color: var(--accent-ink); }
 
 /* ---------- wider screens: copy left, scene centre, facts + price right; the word spans the whole hero ---------- */
 @media (min-width: 900px) {

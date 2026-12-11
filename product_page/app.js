@@ -7,7 +7,7 @@
 import { initChat } from "./chat.js";
 import { initBuyBar, initEffects } from "./effects.js";
 import {
-  activeOffer, averageRating, bottleVolume, discountPercent, formatINR, parseNowOverride, parseSlug,
+  activeOffer, averageRating, bottleVolume, contactLinks, discountPercent, formatINR, parseNowOverride, parseSlug,
   productHref, ratingBreakdown, steepHours, switcherItems, todayIn, validateProduct,
 } from "./logic.js";
 
@@ -362,13 +362,28 @@ function renderBuyBar(p) {
   return bar;
 }
 
-/** Photo credit in the footer (the Unsplash License doesn't require it, but it's the right thing to do). */
-function renderCredit(photo) {
-  if (!photo) return;
-  const note = el("p", { cls: "credit" });
-  note.append(el("span", { text: "Drink photo: " }), el("a", { text: photo.credit, attrs: { href: photo.credit_url, rel: "noopener" } }));
-  document.querySelector(".site-footer").append(note);
+/** Footer: who built this page, with contact links from config/contact.json. Never breaks the page. */
+async function loadContact() {
+  try {
+    const cfg = await fetchJSON("config/contact.json");
+    const links = contactLinks(cfg);
+    if (!links.length) return;
+    const box = el("div", { cls: "contact" });
+    box.append(el("p", { cls: "contact-name", text: nonEmpty(cfg.name) ? `Built by ${cfg.name}` : "Built by" }));
+    const list = el("ul", { cls: "contact-links", attrs: { "aria-label": "Contact" } });
+    for (const l of links) {
+      const a = el("a", { text: l.text, attrs: { href: l.href, "aria-label": `${l.label}: ${l.text}` } });
+      if (l.href.startsWith("https://")) { a.target = "_blank"; a.rel = "noopener noreferrer"; }
+      const li = el("li");
+      li.append(a);
+      list.append(li);
+    }
+    box.append(list);
+    document.querySelector(".site-footer").prepend(box);
+  } catch (e) { console.warn("Contact details hidden:", e.message); }
 }
+
+const nonEmpty = (v) => typeof v === "string" && v.trim() !== "";
 
 function applyTheme(theme) {
   const root = document.documentElement.style;
@@ -462,7 +477,7 @@ async function main() {
   document.body.append(bar);
   main.setAttribute("aria-busy", "false");
 
-  renderCredit(product.photo);
+  loadContact();
   initBuyBar(document.getElementById("hero-buy"), bar);
   initEffects(main, { theme, volume: bottleVolume(product.size) });
   loadBanner(slug);

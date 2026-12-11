@@ -26,9 +26,7 @@
   },
   "photo": {
     "src": "images/hazelnut-iced.webp",
-    "alt": "Iced coffee with milk in a glass jar with a metal straw",
-    "credit": "Isabela Kronemberger on Unsplash",
-    "credit_url": "https://unsplash.com/photos/FEZ3LXJ9uAY"
+    "alt": "Iced coffee with milk in a glass jar with a metal straw"
   },
   "theme": {
     "accent": "#e3a55f",

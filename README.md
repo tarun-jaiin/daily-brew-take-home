@@ -2,6 +2,8 @@
 
 ## Start here (plain English, 2-minute read)
 
+**Built by Tarun Jain** · [tarunjain.developer@gmail.com](mailto:tarunjain.developer@gmail.com) · [LinkedIn](https://www.linkedin.com/in/tarun-jain005/) · [WhatsApp](https://wa.me/918866389574) · [GitHub](https://github.com/tarun-jaiin)
+
 **What is this?** A take-home task for a tech internship. "Daily Brew" is a made-up coffee brand that sells cold brew online. The task had three parts. Part B was compulsory, and you had to pick A *or* C. I did all three.
 
 **What I built**
@@ -358,14 +360,16 @@ Every caption comes from the product JSON: the ingredients, the steep benefit, t
 - **Per-product theme from JSON:** Classic and Hazelnut get their own word, photo, 3D bottle label and accent colour from the same template.
 - **Ask Brew Buddy** (when run with `python brewbuddy/server.py`): the Part B assistant as a chat on the page. On phones it opens from the buy bar's "Ask" button, so nothing floats over the content.
 
-**Photos:** two free photos from Unsplash (Unsplash License: free for commercial use, no permission needed), used in the bento and closing band. They're credited in each product's JSON (`photo.credit`, `photo.credit_url`) and in the page footer: [Classic: Yazid N](https://unsplash.com/photos/a-cold-brew-coffee-with-ice-in-a-glass-MxVNVFI_q2A), [Hazelnut: Isabela Kronemberger](https://unsplash.com/photos/FEZ3LXJ9uAY). They're stored locally as WebP (no hot-linking). A product without a `photo` gets a warm gradient arch instead.
+**Photos:** two free stock photos under the Unsplash License (free for commercial use; no permission or attribution required), used in the bento and closing band and stored locally as WebP (no hot-linking). A product without a `photo` gets a warm gradient arch instead.
+
+**Footer:** "Built by" with contact links (email, LinkedIn, WhatsApp, GitHub) from `product_page/config/contact.json`. Each link is validated and built in code (`mailto:`, `wa.me/<number>`, `linkedin.com/in/…`, `github.com/<user>`), so a typo can't produce a broken or unsafe link; an empty field is simply left out.
 
 The visual direction came from a Dribbble hero shot and reference photos the client liked: bold type behind the drink, a bottle pouring cold brew over ice, and an amber bottle with a bold label. I used the *ideas* with our own 3D models, data, layout and licensed photos. None of the reference images is in the repo; they belong to other brands and sites.
 
 **Requirements and how they're met:**
 - **One template, two products:** `?product=classic-cold-brew` and `?product=hazelnut-cold-brew` render from the same `index.html` + `app.js`. Nothing about a product is in the HTML (the 3D bottle's label and liquid colour come from JSON too).
 - **Offer banner** from `product_page/config/offers.json`: whole days in **IST**, inclusive. "Today" is computed in Asia/Kolkata whatever the visitor's own time zone (tested: 20:00 UTC on 31 Dec is already 1 Jan in India). `?now=YYYY-MM-DD` overrides the date for demos. Offers target all products (`"*"`) or specific slugs.
-- **Validation:** a missing or invalid field shows a clear error naming it and saying what's expected (e.g. `Missing field "faqs".`, or for an empty alt text: `Field "image" has an invalid value (expected an object with non-empty "src" and "alt" ...)`) instead of a broken page. A bad product link shows a plain "couldn't find this product" message (details go to the console, not the customer). `theme`, `highlights` and `photo` are optional but validated if present (hex colours; short pill text; the photo must be a local file in `images/`, with alt text and an https credit link). A broken offers file only hides the banner, and an offer with a malformed or impossible date (`2026-12-1`, `2026-02-30`, end before start) is ignored instead of being compared wrongly as text.
+- **Validation:** a missing or invalid field shows a clear error naming it and saying what's expected (e.g. `Missing field "faqs".`, or for an empty alt text: `Field "image" has an invalid value (expected an object with non-empty "src" and "alt" ...)`) instead of a broken page. A bad product link shows a plain "couldn't find this product" message (details go to the console, not the customer). `theme`, `highlights` and `photo` are optional but validated if present (hex colours; short pill text; the photo must be a local file in `images/`, with alt text). A broken offers file only hides the banner, and an offer with a malformed or impossible date (`2026-12-1`, `2026-02-30`, end before start) is ignored instead of being compared wrongly as text.
 - **Honest numbers on the page:** discount % and stars round **down** (9.09% → 9%, 4.5 → 4 stars); the average rating is computed from the reviews.
 - **Safety:** all JSON text goes in via `textContent`, never `innerHTML`; the 3D label is drawn onto a canvas (text, never markup); `?product=` only accepts `[a-z0-9-]`.
 - **Performance:** outside the 3D canvases, JS only writes CSS variables per frame (at most once per animation frame), and CSS turns them into `transform`/`opacity`, which don't trigger layout. The 3D scenes and the sideways strips pause when off screen.

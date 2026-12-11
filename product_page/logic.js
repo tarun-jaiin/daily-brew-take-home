@@ -29,7 +29,7 @@ const EXPECTED = {
   reviews: 'at least 1 item with "name", "rating" (whole number 1-5), "date" (YYYY-MM-DD) and "text"',
   theme: 'hex colours (#rrggbb) for "accent", "label", "label_ink", "liquid", "label_text" (max 12 characters) and optional "hero_word" (max 12)',
   highlights: '1-3 items, each with "value" (max 8 characters) and "label" (max 24)',
-  photo: 'an object with "src" (an image in images/, .webp/.jpg/.png), non-empty "alt", "credit" and "credit_url" (https link)',
+  photo: 'an object with "src" (an image in images/, .webp/.jpg/.png) and non-empty "alt"',
 };
 
 /** Optional fields: may be absent, but must be valid if present. */
@@ -41,11 +41,9 @@ const OPTIONAL_SCHEMA = {
   // Up to 3 short facts shown as pills in the hero, e.g. { value: "150 mg", label: "caffeine per bottle" }.
   highlights: (v) => listOf(v, (h) => nonEmptyString(h.value) && h.value.length <= 8
     && nonEmptyString(h.label) && h.label.length <= 24, 1) && v.length <= 3,
-  // The served-drink photo behind the 3D bottle. Local file only (no hot-linking), and a credit is
-  // required because the photos are third-party (Unsplash License).
+  // The served-drink photo (bento and closing band). Local file only: no hot-linking.
   photo: (v) => isObject(v) && isLocalImage(v.src)
-    && nonEmptyString(v.alt) && nonEmptyString(v.credit)
-    && typeof v.credit_url === "string" && v.credit_url.startsWith("https://"),
+    && nonEmptyString(v.alt),
 };
 
 function isLocalImage(v) { return typeof v === "string" && /^images\/[a-z0-9-]+\.(webp|jpg|png)$/.test(v); }
@@ -248,4 +246,23 @@ export function productHref(search, slug) {
   const q = new URLSearchParams(search);
   q.set("product", slug);
   return `?${q}`;
+}
+
+/** Footer contact links from config/contact.json. Each one is checked and built here (never taken as a raw URL),
+ *  so a typo can't produce a broken or unsafe link; anything invalid or empty is simply left out. */
+export function contactLinks(c) {
+  if (!isObject(c)) return [];
+  const links = [];
+  if (typeof c.email === "string" && /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(c.email.trim())) {
+    links.push({ label: "Email", href: `mailto:${c.email.trim()}`, text: c.email.trim() });
+  }
+  if (typeof c.linkedin === "string" && /^https:\/\/(www\.)?linkedin\.com\/in\/[A-Za-z0-9_-]+\/?$/.test(c.linkedin.trim())) {
+    links.push({ label: "LinkedIn", href: c.linkedin.trim(), text: "LinkedIn" });
+  }
+  const phone = typeof c.whatsapp === "string" ? c.whatsapp.replace(/[\s()+-]/g, "") : "";
+  if (/^\d{10,15}$/.test(phone)) links.push({ label: "WhatsApp", href: `https://wa.me/${phone}`, text: "WhatsApp" });
+  if (typeof c.github === "string" && /^[A-Za-z0-9-]{1,39}$/.test(c.github.trim())) {
+    links.push({ label: "GitHub", href: `https://github.com/${c.github.trim()}`, text: "GitHub" });
+  }
+  return links;
 }

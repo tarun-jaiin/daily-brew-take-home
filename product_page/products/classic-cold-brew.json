@@ -26,9 +26,7 @@
   },
   "photo": {
     "src": "images/classic-iced.webp",
-    "alt": "Black iced coffee over ice in a ribbed glass on a café table",
-    "credit": "Yazid N on Unsplash",
-    "credit_url": "https://unsplash.com/photos/a-cold-brew-coffee-with-ice-in-a-glass-MxVNVFI_q2A"
+    "alt": "Black iced coffee over ice in a ribbed glass on a café table"
   },
   "theme": {
     "accent": "#d9a86c",

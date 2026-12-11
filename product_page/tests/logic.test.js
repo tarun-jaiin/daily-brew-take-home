@@ -96,12 +96,10 @@ test("optional theme/photo: absent is fine, invalid is reported", () => {
   assert.ok(bad({ src: "https://example.com/x.webp" }), "no hot-linked images");
   assert.ok(bad({ src: "images/../../secret.webp" }), "no path tricks");
   assert.ok(bad({ alt: " " }), "alt text required");
-  assert.ok(bad({ credit: "" }), "credit required for third-party photos");
-  assert.ok(bad({ credit_url: "javascript:alert(1)" }), "credit link must be https");
   assert.equal(bad({}), false);
 });
 
-test("every product photo exists and is credited", () => {
+test("every product photo exists", () => {
   for (const f of readdirSync(new URL("../products/", import.meta.url))) {
     const p = load(`products/${f}`);
     if (!p.photo) continue;
@@ -202,4 +200,18 @@ test("product switcher: only valid entries; links keep ?now=", () => {
   for (const { slug } of switcherItems(index)) {
     assert.ok(readFileSync(new URL(`../products/${slug}.json`, import.meta.url)).length > 0, `${slug} listed but missing`);
   }
+});
+
+import { contactLinks } from "../logic.js";
+
+test("contact links are validated and built safely; bad or empty ones are left out", () => {
+  const links = contactLinks({ email: "me@example.com", linkedin: "https://www.linkedin.com/in/some-one/",
+    whatsapp: "+91 98765 43210", github: "someone" });
+  assert.deepEqual(links.map((l) => l.href), ["mailto:me@example.com", "https://www.linkedin.com/in/some-one/",
+    "https://wa.me/919876543210", "https://github.com/someone"]);
+  assert.deepEqual(contactLinks({ email: "not-an-email", linkedin: "javascript:alert(1)", whatsapp: "12", github: "a/b" }), []);
+  assert.deepEqual(contactLinks(null), []);
+  const cfg = JSON.parse(readFileSync(new URL("../config/contact.json", import.meta.url)));
+  assert.equal(contactLinks(cfg).length, Object.values(cfg).filter((v) => typeof v === "string" && v && v !== cfg.name).length,
+    "every filled-in contact in config/contact.json is valid");
 });
