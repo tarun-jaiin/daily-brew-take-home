@@ -8,6 +8,9 @@ embedding_model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
 retrieval:
   top_k: 3          # KB entries sent to the LLM
   rrf_k: 60         # standard Reciprocal Rank Fusion constant
+  # Health questions always get the safety rule + both caffeine entries (facts the customer
+  # needs; ranking alone missed kb-010, and the answer wrongly said there's no decaf).
+  medical_kb_ids: [kb-003, kb-005, kb-010]
   min_cosine: 0.35  # below this best match -> "not sure" (eval: off-topic 0.14, unanswerable 0.25, lowest real question 0.43)
 
 cache:

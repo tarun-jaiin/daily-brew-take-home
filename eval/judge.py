@@ -24,8 +24,8 @@ from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parent.parent
 ANSWERS = ROOT / "eval" / "answers.jsonl"
 JUDGMENTS = ROOT / "eval" / "judgments.csv"
-JUDGE_MODEL = "gemini-3.8-flash"
-BATCH_SIZE = 8
+JUDGE_MODEL = "gemini-3.6-flash"   # one judge for every answer (3.8/3.7-flash share a free daily limit that ran out)
+BATCH_SIZE = 20    # answers per request; bigger batches fit the 20 requests/day free tier
 FIELDS = ["answer_id", "q", "question", "must", "must_not", "answer", "judge_verdict",
           "judge_reason", "human_score", "used_by"]
 

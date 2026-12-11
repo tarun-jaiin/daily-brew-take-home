@@ -3,6 +3,20 @@
   "name": "Daily Brew Hazelnut Cold Brew",
   "size": "200 ml × 6 pack",
   "tagline": "Our classic cold brew with a toasty hazelnut finish. Still zero sugar.",
+  "highlights": [
+    {
+      "value": "~150 mg",
+      "label": "caffeine per bottle"
+    },
+    {
+      "value": "16 h",
+      "label": "slow cold steep"
+    },
+    {
+      "value": "0 g",
+      "label": "added sugar"
+    }
+  ],
   "price": 600,
   "mrp": 660,
   "currency": "INR",
@@ -10,35 +24,20 @@
     "src": "images/hazelnut-cold-brew.svg",
     "alt": "Six dark glass bottles of Daily Brew Hazelnut Cold Brew with a caramel-brown label"
   },
+  "photo": {
+    "src": "images/hazelnut-iced.webp",
+    "alt": "Iced coffee with milk in a glass jar with a metal straw",
+    "credit": "Isabela Kronemberger on Unsplash",
+    "credit_url": "https://unsplash.com/photos/FEZ3LXJ9uAY"
+  },
   "theme": {
     "accent": "#e3a55f",
     "label": "#b97a45",
     "label_ink": "#fff4e6",
     "liquid": "#3a1d0b",
-    "label_text": "HAZELNUT"
+    "label_text": "HAZELNUT",
+    "hero_word": "Hazelnut"
   },
-  "brew_story": [
-    {
-      "hour": 0,
-      "title": "Grind & pour",
-      "text": "The same coarse-ground Arabica and cold, filtered water as our Classic."
-    },
-    {
-      "hour": 6,
-      "title": "Slow extraction",
-      "text": "Sixteen cold hours keep it mellow, with none of the bitterness of hot coffee."
-    },
-    {
-      "hour": 12,
-      "title": "Hazelnut finish",
-      "text": "Natural hazelnut flavour is blended in for a toasty, nutty aroma. Still zero added sugar."
-    },
-    {
-      "hour": 16,
-      "title": "Strain & bottle",
-      "text": "Filtered and bottled cold. Dessert taste, no sugar crash."
-    }
-  ],
   "benefits": [
     {
       "title": "Dessert taste, no sugar",

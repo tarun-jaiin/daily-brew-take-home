@@ -1,11 +1,10 @@
-// Motion layer: parallax, pointer tilt, scroll-driven brew timeline, reveal-on-scroll, sticky buy bar.
+// Motion layer: intro curtain, layered hero parallax (pointer + scroll), card tilt, reveal-on-scroll,
+// pausing off-screen loops, sticky buy bar. The intro itself is pure CSS (keyframes on first paint).
 // Rules that keep it fast and kind:
 // - Only CSS custom properties are written per frame; CSS turns them into transform/opacity
 //   (GPU-friendly, no layout). One requestAnimationFrame per frame at most.
 // - Everything is skipped when the visitor prefers reduced motion: the page is still complete.
 // - The page works without this file; it only adds motion.
-import { storyStepAt } from "./logic.js";
-
 export const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const finePointer = window.matchMedia("(pointer: fine)").matches;
 
@@ -19,9 +18,10 @@ function onFrame(fn) {
   };
 }
 
-/** Hero: pointer position (-1..1) drives bottle tilt and prop parallax; scroll drifts props upward. */
+/** Hero: pointer position (-1..1) tilts the scene; each layer moves by its own depth. Scrolling (--sy, px)
+ *  moves far layers slowly and near layers fast, so the scene keeps its depth as it leaves the screen. */
 function initHero(hero) {
-  const setScroll = onFrame(() => hero.style.setProperty("--sy", Math.min(window.scrollY, 900).toFixed(0)));
+  const setScroll = onFrame(() => hero.style.setProperty("--sy", Math.min(window.scrollY, 1200).toFixed(0)));
   window.addEventListener("scroll", setScroll, { passive: true });
   setScroll();
   if (finePointer) {
@@ -33,26 +33,6 @@ function initHero(hero) {
     hero.addEventListener("pointermove", move);
     hero.addEventListener("pointerleave", () => { hero.style.setProperty("--mx", 0); hero.style.setProperty("--my", 0); });
   }
-}
-
-/** Brew story: scrolling through the tall section runs the clock 0h -> last hour and darkens the liquid. */
-function initStory(section, story) {
-  const clock = section.querySelector("[data-clock]");
-  const steps = [...section.querySelectorAll("[data-step]")];
-  const maxHour = story[story.length - 1].hour;
-  const update = onFrame(() => {
-    const r = section.getBoundingClientRect();
-    const travel = r.height - window.innerHeight;
-    const p = Math.min(1, Math.max(0, -r.top / (travel || 1)));
-    const hour = Math.round(p * maxHour);
-    section.style.setProperty("--brew", p.toFixed(3));
-    clock.textContent = String(hour).padStart(2, "0");
-    const active = storyStepAt(story, hour);
-    steps.forEach((s, i) => s.classList.toggle("active", i === active));
-  });
-  window.addEventListener("scroll", update, { passive: true });
-  window.addEventListener("resize", update);
-  update();
 }
 
 /** Glass cards tilt toward the pointer and a soft light follows it (fine pointers only). */
@@ -80,7 +60,7 @@ function initReveal(elements) {
   elements.forEach((el) => io.observe(el));
 }
 
-/** Pause the bottle's spin while it is off screen (saves battery). */
+/** Pause the bottle's spin and the sideways loops while they are off screen (saves battery). */
 function initPauseOffscreen(elements) {
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) e.target.classList.toggle("paused", !e.isIntersecting);
@@ -101,8 +81,24 @@ export function initBuyBar(heroButton, bar) {
   update();
 }
 
+/** Brand curtain that lifts to open the page (once per visit; CSS runs the animation). */
+function initCurtain() {
+  if (sessionStorage.getItem("db-intro")) return;
+  sessionStorage.setItem("db-intro", "1");
+  document.documentElement.classList.add("curtain-on");          // hero intro waits for the curtain
+  const c = document.createElement("div");
+  c.className = "curtain";
+  c.setAttribute("aria-hidden", "true");
+  const logo = document.createElement("span");
+  logo.className = "curtain-logo";
+  logo.textContent = "Daily Brew";
+  c.append(logo);
+  c.addEventListener("animationend", (e) => { if (e.target === c) c.remove(); });
+  document.body.append(c);
+}
+
 /** Wire up all motion. Safe to call once after the page is rendered. */
-export function initEffects(root, product) {
+export function initEffects(root) {
   if (reduceMotion) {
     document.documentElement.classList.add("reduce-motion");
     root.querySelectorAll(".reveal").forEach((el) => el.classList.add("in"));
@@ -110,9 +106,8 @@ export function initEffects(root, product) {
   }
   const hero = root.querySelector(".hero");
   if (hero) initHero(hero);
-  const story = root.querySelector(".story");
-  if (story && product.brew_story) initStory(story, product.brew_story);
+  initCurtain();
   initTilt(root.querySelectorAll(".tilt"));
   initReveal(root.querySelectorAll(".reveal"));
-  initPauseOffscreen(root.querySelectorAll(".bottle3d"));
+  initPauseOffscreen(root.querySelectorAll(".bottle3d, .marquee, .review-strip"));
 }

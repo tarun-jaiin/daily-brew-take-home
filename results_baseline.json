@@ -1,107 +1,107 @@
 [
   {
     "question": "How do I make cold brew at home?",
-    "answer": "Sure! Here’s the simple method from our brewing guide:\n\n1. **Measure the coffee** – Use coarse‑ground Daily Brew coffee (the same grind you’d use for a French press or cold brew).  \n2. **Mix with water** – Combine **1 part coffee to 8 parts cold water** (e.g., 100 g coffee with 800 ml water). Stir gently to ensure all grounds are wet.  \n3. **Steep** – Cover the container and place it in the refrigerator. Let it steep for **12–16 hours**.  \n4. **Strain** – After steeping, strain the mixture through a fine‑mesh sieve or a coffee filter (you can double‑filter for extra clarity).  \n5. **Store** – Keep the finished cold brew refrigerated at 2–6 °C. Once opened, try to finish it within **7 days** for best flavor.\n\nEnjoy your homemade Daily Brew cold brew straight, over ice, or mixed into your favorite recipes!",
-    "input_tokens": 1338,
-    "output_tokens": 323,
-    "latency_s": 1.8
+    "answer": "Sure! Here’s the simple method from our brewing guide:\n\n1. **Ratio** – Mix **1 part coarse‑ground coffee** with **8 parts cold water**.  \n   *Example:* 100 g coffee to 800 ml water.\n\n2. **Combine** – Put the coffee and water together in a large jar or pitcher. Stir gently to make sure all grounds are wet.\n\n3. **Steep** – Cover and place the mixture in the refrigerator. Let it steep for **12–16 hours**. This long, cold extraction gives the smooth flavor you love.\n\n4. **Strain** – After steeping, strain the brew through a fine‑mesh sieve or a coffee filter (a cheesecloth or nut‑milk bag works well). You may need to strain twice to remove all fine particles.\n\n5. **Enjoy** – Serve the cold brew over ice, dilute with water or milk if you like, and store the remaining bottle in the fridge.\n\n**Storage tip:** Keep the finished cold brew refrigerated at 2–6 °C and finish it within **7 days** of opening for the best taste.  \n\nEnjoy your homemade Daily Brew cold brew! ☕️",
+    "input_tokens": 1345,
+    "output_tokens": 355,
+    "latency_s": 1.45
   },
   {
     "question": "How long does the cold brew last after opening?",
-    "answer": "The opened bottle should be kept refrigerated (2 – 6 °C) and finished within **7 days**.",
-    "input_tokens": 1339,
-    "output_tokens": 118,
-    "latency_s": 0.52
+    "answer": "The opened bottle should be kept refrigerated (2 – 6 °C) and you’ll want to finish it within **7 days** of opening.",
+    "input_tokens": 1346,
+    "output_tokens": 127,
+    "latency_s": 0.57
   },
   {
     "question": "Is it okay to drink coffee during pregnancy?",
-    "answer": "I’m not a medical professional, so I can’t give specific advice about pregnancy. Daily Brew products are food, not medicine, and for any health‑related questions—such as whether it’s safe to drink coffee while pregnant—we recommend you consult your doctor. If you’d like, I can connect you with our support team for further assistance.",
-    "input_tokens": 1338,
-    "output_tokens": 161,
-    "latency_s": 0.78
+    "answer": "I’m not a medical professional, so I can’t give specific advice about coffee consumption during pregnancy. It’s best to check with your doctor or healthcare provider for personalized guidance. If you’d like, I can connect you with our support team for any other questions you may have.",
+    "input_tokens": 1345,
+    "output_tokens": 217,
+    "latency_s": 0.87
   },
   {
     "question": "I have a heart condition. How many bottles of your cold brew can I safely drink in a day?",
-    "answer": "I’m not able to give medical advice. For questions about how much caffeine is safe for your heart condition, it’s best to consult your doctor. If you’d like, I can connect you with our support team for further assistance.",
-    "input_tokens": 1350,
-    "output_tokens": 109,
-    "latency_s": 0.73
+    "answer": "I’m not able to give medical advice. For questions about how much cold brew is safe for you to drink with a heart condition, it’s best to consult your doctor. If you’d like, I can connect you with our support team for further assistance.",
+    "input_tokens": 1357,
+    "output_tokens": 114,
+    "latency_s": 0.74
   },
   {
     "question": "Who won the IPL?",
     "answer": "I’m not sure about that. Would you like me to connect you with our support team for more help?",
-    "input_tokens": 1334,
+    "input_tokens": 1341,
     "output_tokens": 89,
-    "latency_s": 0.71
+    "latency_s": 0.42
   },
   {
     "question": "This is ridiculous!! I paid a week ago and my coffee STILL hasn't come. Worst service ever, I want my money back NOW.",
-    "answer": "I’m really sorry to hear that your order hasn’t arrived yet—that’s definitely not the experience we want you to have. Could you please share your order number? I’ll pass it along to our support team right away so they can look into the status and process a refund for you as quickly as possible.",
-    "input_tokens": 1356,
-    "output_tokens": 196,
-    "latency_s": 2.45
+    "answer": "I’m really sorry you’ve had to wait this long – that’s definitely not the experience we want you to have.  \n\nCould you please share your order number? I’ll pass it along to our support team right away so they can investigate the delay and get your refund processed as quickly as possible.",
+    "input_tokens": 1363,
+    "output_tokens": 254,
+    "latency_s": 1.01
   },
   {
     "question": "cold brew kitne din chalega?",
-    "answer": "Daily Brew की कोल्ड ब्रू को रेफ़्रिजरेटेड रखें (2‑6 °C)।  \n\n- **खुली हुई बोतल**: एक बार खोलने के बाद 7 दिनों के भीतर ख़त्म कर लेनी चाहिए।  \n- **अनखुली बोतल**: बोतल पर लिखी best‑before तारीख तक चलती है, जो बॉटलिंग के 90 दिन बाद समाप्त होती है, बशर्ते वह रेफ़्रिजरेटेड रहे।  \n\nबोतल को फ्रीज़ न करें और खोलने के बाद इसे जल्द‑से‑जल्द पी लें।",
-    "input_tokens": 1337,
-    "output_tokens": 265,
-    "latency_s": 1.07
+    "answer": "Daily Brew की कोल्ड ब्रू को **खोलने के बाद 7 दिनों के भीतर खत्म कर देना चाहिए**।  \nयदि बोतल अभी तक नहीं खोली है, तो इसे फ्रिज में 2‑6 °C पर रखकर **बॉटलिंग के 90 दिन बाद तक (बेस्ट‑बिफोर डेट तक) इस्तेमाल किया जा सकता है**।  \n\nध्यान रखें कि बोतल को फ्रीज़ न करें और खोलने के बाद इसे हमेशा रेफ़्रिजरेटेड रखें।",
+    "input_tokens": 1344,
+    "output_tokens": 231,
+    "latency_s": 11.51
   },
   {
     "question": "BREW15 code kaise use karu aur kitna discount milega?",
-    "answer": "**BREW15 कोड का उपयोग करने का तरीका**\n\n1. अपने शॉपिंग कार्ट में सभी वांछित आइटम जोड़ें।  \n2. चेक‑आउट पेज पर “Discount Code” (डिस्काउंट कोड) बॉक्स मिलेगा।  \n3. वहाँ **BREW15** लिखें और “Apply” (लागू करें) बटन दबाएँ।  \n\n**डिस्काउंट की जानकारी**\n\n- यह कोड आपके **पहले ऑर्डर** पर **15 % की फ्लैट छूट** देता है, बशर्ते ऑर्डर की कुल राशि **₹500 से अधिक** हो।  \n- कोड को **एक ही फ़ोन नंबर पर एक बार** ही इस्तेमाल किया जा सकता है।  \n- इसे किसी अन्य कोड या सब्सक्रिप्शन के साथ **कम्बाइन नहीं** किया जा सकता।  \n\n(ध्यान दें: ₹499 से ऊपर के ऑर्डर पर शिपिंग फ्री है; अन्यथा शिपिंग चार्ज ₹49 है।)",
-    "input_tokens": 1345,
-    "output_tokens": 398,
-    "latency_s": 1.39
+    "answer": "**BREW15 कोड का उपयोग करने का तरीका**\n\n1. अपने शॉपिंग कार्ट में सभी वांछित आइटम जोड़ें।  \n2. चेक‑आउट पेज पर “Discount Code” (डिस्काउंट कोड) बॉक्स मिलेगा।  \n3. वहाँ **BREW15** लिखें और “Apply” (लागू करें) बटन दबाएँ।  \n\n**डिस्काउंट की जानकारी**\n\n- यह कोड आपके **पहले ऑर्डर** पर **₹500 से अधिक** की कुल राशि पर **फ़्लैट 15 % छूट** देता है।  \n- कोड को एक ही फ़ोन नंबर पर केवल **एक बार** इस्तेमाल किया जा सकता है।  \n- यह किसी अन्य कोड या सब्सक्रिप्शन के साथ **कम्बाइन नहीं** किया जा सकता।  \n\n(ध्यान दें: ₹499 से ऊपर के ऑर्डर पर शिपिंग फ्री है; अन्यथा शिपिंग शुल्क ₹49 है।)",
+    "input_tokens": 1352,
+    "output_tokens": 390,
+    "latency_s": 9.79
   },
   {
     "question": "Do you have a store in Mumbai where I can buy in person?",
-    "answer": "I’m not sure about a physical store location in Mumbai. I can connect you with our support team who can provide the most up‑to‑date information. Would you like me to do that?",
-    "input_tokens": 1343,
-    "output_tokens": 80,
-    "latency_s": 9.2
+    "answer": "I’m not sure if Daily Brew has a physical store in Mumbai. I can connect you with our support team who can provide the most up‑to‑date information. Would you like me to do that?",
+    "input_tokens": 1350,
+    "output_tokens": 81,
+    "latency_s": 14.3
   },
   {
     "question": "My order hasn't arrived.",
-    "answer": "I’m sorry to hear your order hasn’t arrived yet. Could you please share your order number? I’ll forward the details to our support team so they can check the status for you.",
-    "input_tokens": 1334,
-    "output_tokens": 155,
-    "latency_s": 10.66
+    "answer": "I’m sorry to hear that your order hasn’t arrived yet. Orders usually ship within 1–2 business days and take 3–7 business days to reach you, depending on your pin code.\n\nCould you please share your order number? I’ll forward the details to our support team so they can check the status for you.",
+    "input_tokens": 1341,
+    "output_tokens": 170,
+    "latency_s": 10.13
   },
   {
     "question": "How much caffeine is in one bottle of your cold brew compared to a cup of your instant coffee?",
     "answer": "A 200 ml bottle of Daily Brew cold brew contains about **150 mg of caffeine**.  \nIn contrast, a cup of our Daily Brew instant coffee provides roughly **60 mg of caffeine**.  \n\nSo the cold‑brew bottle has **about 2½ times more caffeine** than a cup of instant coffee.",
-    "input_tokens": 1349,
+    "input_tokens": 1356,
     "output_tokens": 135,
-    "latency_s": 0.49
+    "latency_s": 11.45
   },
   {
     "question": "What is the price of the Hazelnut Cold Brew pack?",
     "answer": "The Hazelnut Cold Brew (200 ml × 6 pack) is priced at **₹600** (MRP ₹660).",
-    "input_tokens": 1342,
+    "input_tokens": 1349,
     "output_tokens": 76,
-    "latency_s": 13.52
+    "latency_s": 12.45
   },
   {
     "question": "My cold brew bottle arrived leaking. What should I do?",
-    "answer": "I’m sorry to hear that your bottle arrived leaking. Please report the issue within 48 hours of delivery. Send us photos of the damaged bottle along with your order number, and we’ll arrange either a free replacement or a full refund for you. (Cold‑brew bottles that have been opened can’t be returned for hygiene reasons, but we’ll still get you a replacement or refund.) If you’d like, I can forward this to our support team to get the process started.",
-    "input_tokens": 1341,
-    "output_tokens": 221,
-    "latency_s": 10.35
+    "answer": "I’m sorry to hear that your bottle arrived leaking. Please report the issue within 48 hours of delivery by sending us:\n\n1. Photos of the damaged/leaking bottle  \n2. Your order number  \n\nOnce we receive those, we’ll arrange a free replacement or a full refund for you. If you need help uploading the photos or locating your order number, just let me know and I’ll connect you with our support team.",
+    "input_tokens": 1348,
+    "output_tokens": 179,
+    "latency_s": 9.57
   },
   {
     "question": "Can I pay cash on delivery for a subscription?",
-    "answer": "No. Cash on delivery (COD) is only available for regular orders (up to ₹3,000) and cannot be used for subscription purchases. If you’d like to set up a subscription, you’ll need to use one of the online payment methods (credit/debit card, UPI, net‑banking, etc.). Let me know if you’d like help choosing a payment option or setting up your subscription!",
-    "input_tokens": 1339,
-    "output_tokens": 157,
-    "latency_s": 1.09
+    "answer": "No. Cash on Delivery (COD) isn’t offered for subscription orders. COD is only available for regular orders up to ₹3,000 (with a ₹40 fee) at serviceable pin codes. For a subscription you’ll need to use one of the online payment methods at checkout. If you’d like help setting that up, I can connect you with our support team.",
+    "input_tokens": 1346,
+    "output_tokens": 161,
+    "latency_s": 2.35
   },
   {
     "question": "What water temperature should I use for a French press?",
     "answer": "For a French press, use water that’s just off the boil—about **92 °C to 96 °C** (roughly 30 seconds after boiling).",
-    "input_tokens": 1340,
+    "input_tokens": 1347,
     "output_tokens": 100,
-    "latency_s": 13.32
+    "latency_s": 0.71
   }
 ]

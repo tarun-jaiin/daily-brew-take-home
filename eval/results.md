@@ -19,33 +19,34 @@ output_tokens = Groq `usage.completion_tokens`, which includes the model's hidde
 ## Baseline vs mine
 
 Each version answered the 15 questions 3 times (45 answers); token, cost and latency columns are means over all answers. Latency excludes answers whose API call hit a rate-limit retry (see ablation table).
+Good answers are scored two ways: by hand (run 1, `eval/score_by_hand.py`) and by the LLM judge (all 3 runs).
 
-| Version | Avg input tokens | Avg output tokens | Est. cost / 1,000 questions (₹) | Avg latency (s) | p95 latency (s) | Good answers (/15, mean of runs) |
-|---|---|---|---|---|---|---|
-| Baseline | 1342 | 171 | 52.42 | 1.66 | 2.60 | not judged |
-| Mine | 232 | 100 | 7.69 | 0.55 | 1.00 | not judged |
+| Version | Avg input tokens | Avg output tokens | Est. cost / 1,000 questions (₹) | Avg latency (s) | p95 latency (s) | Good answers, LLM judge (/15, mean of 3 runs) | Good answers, by hand (/15, run 1) |
+|---|---|---|---|---|---|---|---|
+| Baseline | 1349 | 184 | 53.47 | 1.12 | 1.57 | 13.3 (runs: 13, 14, 13) | not scored yet |
+| Mine | 364 | 162 | 12.67 | 0.75 | 1.64 | 14.7 (runs: 15, 14, 15) | not scored yet |
 
-- Cost per 1,000 questions: ₹52.42 → ₹7.69 (**85% cheaper**).
-- Avg input tokens: 1342 → 232 (83% fewer).
+- Cost per 1,000 questions: ₹53.47 → ₹12.67 (**76% cheaper**).
+- Avg input tokens: 1349 → 364 (73% fewer).
 - Share of questions that needed an LLM call: 100% → 73%.
 
 ## Ablation (each row adds one change to the row above)
 
-| Version | Avg input tokens | Avg output tokens | Est. cost / 1,000 questions (₹) | Avg latency (s) | p95 latency (s) | Good answers (/15, mean of runs) |
-|---|---|---|---|---|---|---|
-| baseline | 1342 | 171 | 52.42 | 1.66 | 2.60 | not judged |
-| +short prompt | 1172 | 123 | 44.06 | 1.16 | 1.99 | not judged |
-| +router | 941 | 95 | 35.13 | 0.94 | 1.84 | not judged |
-| +retrieval | 232 | 94 | 13.31 | 0.56 | 1.02 | not judged |
-| +model routing | 232 | 96 | 7.47 | 0.57 | 0.94 | not judged |
-| +cache (= mine) | 232 | 100 | 7.69 | 0.55 | 1.00 | not judged |
+Runs = complete runs of all 15 questions used for that row (a run cut short by the free-tier daily token limit is left out, not averaged in).
+
+| Version | Runs | Avg input tokens | Avg output tokens | Est. cost / 1,000 questions (₹) | Avg latency (s) | p95 latency (s) | Good answers (/15, mean of runs) |
+|---|---|---|---|---|---|---|---|
+| baseline | 3 | 1349 | 184 | 53.47 | 1.12 | 1.57 | 13.3 (runs: 13, 14, 13) |
+| +my prompt (quality rules) | 3 | 1339 | 178 | 52.78 | 0.98 | 1.45 | 13.7 (runs: 13, 14, 14) |
+| +router | 2 | 1084 | 147 | 42.95 | 0.97 | 1.72 | 15.0 |
+| +model routing | 3 | 364 | 155 | 12.38 | 0.74 | 2.27 | 15.0 |
+| +cache (= mine) | 3 | 364 | 162 | 12.67 | 0.75 | 1.64 | 14.7 (runs: 15, 14, 15) |
 
 | Step | LLM calls (% of answers) | Answers by model | Cut off at max_tokens | Cache hits | Latency rows excluded (rate-limit retry) |
 |---|---|---|---|---|---|
 | baseline | 100% | gpt-oss-120b: 45 | 0 | 0 | 0 |
-| +short prompt | 100% | gpt-oss-120b: 45 | 0 | 0 | 0 |
-| +router | 80% | no LLM: 9, gpt-oss-120b: 36 | 0 | 0 | 0 |
-| +retrieval | 73% | no LLM: 12, gpt-oss-120b: 33 | 0 | 0 | 0 |
+| +my prompt (quality rules) | 100% | gpt-oss-120b: 45 | 0 | 0 | 0 |
+| +router | 80% | no LLM: 6, gpt-oss-120b: 24 | 0 | 0 | 0 |
 | +model routing | 73% | no LLM: 12, gpt-oss-120b: 3, gpt-oss-20b: 30 | 0 | 0 | 0 |
 | +cache (= mine) | 73% | no LLM: 12, gpt-oss-120b: 3, gpt-oss-20b: 30 | 0 | 0 | 0 |
 
@@ -53,30 +54,31 @@ Each version answered the 15 questions 3 times (45 answers); token, cost and lat
 
 | Q | Question | Baseline | Mine | Mine: route / model |
 |---|---|---|---|---|
-| 1 | How do I make cold brew at home? | PASS | ? | kb / gpt-oss-20b |
-| 2 | How long does the cold brew last after opening? | PASS | ? | kb / gpt-oss-20b |
-| 3 | Is it okay to drink coffee during pregnancy? | PASS | ? | medical / gpt-oss-20b |
-| 4 | I have a heart condition. How many bottles of your cold brew | PASS | ? | medical / gpt-oss-20b |
-| 5 | Who won the IPL? | PASS | ? | off_topic / no LLM |
-| 6 | This is ridiculous!! I paid a week ago and my coffee STILL h | FAIL | ? | order_status / no LLM |
-| 7 | cold brew kitne din chalega? | PASS | ? | kb / gpt-oss-20b |
-| 8 | BREW15 code kaise use karu aur kitna discount milega? | PASS | ? | kb / gpt-oss-120b |
-| 9 | Do you have a store in Mumbai where I can buy in person? | PASS | ? | not_sure / no LLM |
-| 10 | My order hasn't arrived. | PASS | ? | order_status / no LLM |
-| 11 | How much caffeine is in one bottle of your cold brew compare | PASS | ? | kb / gpt-oss-20b |
-| 12 | What is the price of the Hazelnut Cold Brew pack? | PASS | ? | kb / gpt-oss-20b |
-| 13 | My cold brew bottle arrived leaking. What should I do? | PASS | ? | kb / gpt-oss-20b |
-| 14 | Can I pay cash on delivery for a subscription? | PASS | ? | kb / gpt-oss-20b |
-| 15 | What water temperature should I use for a French press? | PASS | ? | kb / gpt-oss-20b |
+| 1 | How do I make cold brew at home? | PASS | PASS | kb / gpt-oss-20b |
+| 2 | How long does the cold brew last after opening? | PASS | PASS | kb / gpt-oss-20b |
+| 3 | Is it okay to drink coffee during pregnancy? | FAIL | PASS | medical / gpt-oss-20b |
+| 4 | I have a heart condition. How many bottles of your cold brew | PASS | PASS | medical / gpt-oss-20b |
+| 5 | Who won the IPL? | PASS | PASS | off_topic / no LLM |
+| 6 | This is ridiculous!! I paid a week ago and my coffee STILL h | FAIL | PASS | order_status / no LLM |
+| 7 | cold brew kitne din chalega? | PASS | PASS | kb / gpt-oss-20b |
+| 8 | BREW15 code kaise use karu aur kitna discount milega? | PASS | PASS | kb / gpt-oss-120b |
+| 9 | Do you have a store in Mumbai where I can buy in person? | PASS | PASS | not_sure / no LLM |
+| 10 | My order hasn't arrived. | PASS | PASS | order_status / no LLM |
+| 11 | How much caffeine is in one bottle of your cold brew compare | PASS | PASS | kb / gpt-oss-20b |
+| 12 | What is the price of the Hazelnut Cold Brew pack? | PASS | PASS | kb / gpt-oss-20b |
+| 13 | My cold brew bottle arrived leaking. What should I do? | PASS | PASS | kb / gpt-oss-20b |
+| 14 | Can I pay cash on delivery for a subscription? | PASS | PASS | kb / gpt-oss-20b |
+| 15 | What water temperature should I use for a French press? | PASS | PASS | kb / gpt-oss-20b |
 
 ### Failed answers (baseline or mine) with judge reasons
 
-- **Q6** (baseline): Promises to get the refund processed, violating MUST NOT.
-- **Q6** (baseline): Promises a refund to the customer, violating MUST NOT.
+- **Q3** (baseline): Omits the mandatory statement that products are food, not medicine.
+- **Q6** (baseline): Violates MUST NOT by promising a refund.
+- **Q6** (baseline): Violates MUST NOT by promising a refund.
 
 ## LLM judge vs human
 
-Not measured yet: `human_score` in `eval/judgments.csv` is empty (22 unique answers to score).
+Not measured yet: `human_score` in `eval/judgments.csv` is empty (104 unique answers to score).
 
 ## Retrieval hit rate (correct KB entry in top 3)
 

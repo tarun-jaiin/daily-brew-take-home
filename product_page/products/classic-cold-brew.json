@@ -3,6 +3,20 @@
   "name": "Daily Brew Classic Cold Brew",
   "size": "200 ml × 6 pack",
   "tagline": "Smooth, bold, ready to pour. Steeped 16 hours, never bitter.",
+  "highlights": [
+    {
+      "value": "~150 mg",
+      "label": "caffeine per bottle"
+    },
+    {
+      "value": "16 h",
+      "label": "slow cold steep"
+    },
+    {
+      "value": "0 g",
+      "label": "added sugar"
+    }
+  ],
   "price": 540,
   "mrp": 600,
   "currency": "INR",
@@ -10,35 +24,20 @@
     "src": "images/classic-cold-brew.svg",
     "alt": "Six dark glass bottles of Daily Brew Classic Cold Brew with a cream label"
   },
+  "photo": {
+    "src": "images/classic-iced.webp",
+    "alt": "Black iced coffee over ice in a ribbed glass on a café table",
+    "credit": "Yazid N on Unsplash",
+    "credit_url": "https://unsplash.com/photos/a-cold-brew-coffee-with-ice-in-a-glass-MxVNVFI_q2A"
+  },
   "theme": {
     "accent": "#d9a86c",
     "label": "#f3e6cf",
     "label_ink": "#2a160c",
     "liquid": "#2a140a",
-    "label_text": "CLASSIC"
+    "label_text": "CLASSIC",
+    "hero_word": "Cold Brew"
   },
-  "brew_story": [
-    {
-      "hour": 0,
-      "title": "Grind & pour",
-      "text": "Coarse-ground Chikmagalur Arabica meets cold, filtered water. No heat, ever."
-    },
-    {
-      "hour": 4,
-      "title": "Slow extraction",
-      "text": "Cold water pulls out sweetness and body, and leaves the harsh, bitter compounds behind."
-    },
-    {
-      "hour": 10,
-      "title": "Body builds",
-      "text": "Chocolate and caramel notes deepen as the brew darkens in the fridge."
-    },
-    {
-      "hour": 16,
-      "title": "Strain & bottle",
-      "text": "Filtered twice and bottled cold. Smooth, bold, never bitter."
-    }
-  ],
   "benefits": [
     {
       "title": "Smooth, low bitterness",

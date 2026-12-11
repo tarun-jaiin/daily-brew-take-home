@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import {
   activeOffer, averageRating, discountPercent, formatINR, parseNowOverride, parseSlug,
-  ratingBreakdown, storyStepAt, todayIn, validateProduct, xmlEscape,
+  isIsoDate, ratingBreakdown, todayIn, validateProduct, validOffer, xmlEscape,
 } from "../logic.js";
 
 const load = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url)));
@@ -30,13 +30,13 @@ test("missing and invalid fields are reported by name", () => {
   p.price = "540";
   const errors = validateProduct(p);
   assert.ok(errors.includes('Missing field "faqs".'));
-  assert.ok(errors.includes('Field "price" has an invalid value.'));
+  assert.ok(errors.some((e) => e.startsWith('Field "price" has an invalid value')));
 });
 
 test("image without alt text is rejected", () => {
   const p = load("products/classic-cold-brew.json");
   p.image.alt = "";
-  assert.ok(validateProduct(p).includes('Field "image" has an invalid value.'));
+  assert.ok(validateProduct(p).some((e) => e.startsWith('Field "image" has an invalid value')));
 });
 
 test("price above MRP is rejected", () => {
@@ -87,21 +87,58 @@ test("URL parameters: ?now override and safe ?product slug", () => {
   assert.equal(parseSlug("?product=../../etc/passwd"), null);
 });
 
-test("optional theme/brew_story: absent is fine, invalid is reported", () => {
+test("optional theme/photo: absent is fine, invalid is reported", () => {
   const p = load("products/classic-cold-brew.json");
-  const { theme, brew_story, ...minimal } = p;
+  const { theme, photo, ...minimal } = p;
   assert.deepEqual(validateProduct(minimal), []);
-  assert.ok(validateProduct({ ...p, theme: { ...theme, accent: "gold" } }).includes('Field "theme" has an invalid value.'));
-  const unordered = [brew_story[1], brew_story[0]];
-  assert.ok(validateProduct({ ...p, brew_story: unordered }).includes('Field "brew_story" has an invalid value.'));
+  assert.ok(validateProduct({ ...p, theme: { ...theme, accent: "gold" } }).some((e) => e.startsWith('Field "theme" has an invalid value')));
+  const bad = (ph) => validateProduct({ ...p, photo: { ...photo, ...ph } }).some((e) => e.startsWith('Field "photo" has an invalid value'));
+  assert.ok(bad({ src: "https://example.com/x.webp" }), "no hot-linked images");
+  assert.ok(bad({ src: "images/../../secret.webp" }), "no path tricks");
+  assert.ok(bad({ alt: " " }), "alt text required");
+  assert.ok(bad({ credit: "" }), "credit required for third-party photos");
+  assert.ok(bad({ credit_url: "javascript:alert(1)" }), "credit link must be https");
+  assert.equal(bad({}), false);
 });
 
-test("rating breakdown, story step lookup, XML escaping", () => {
+test("every product photo exists and is credited", () => {
+  for (const f of readdirSync(new URL("../products/", import.meta.url))) {
+    const p = load(`products/${f}`);
+    if (!p.photo) continue;
+    assert.ok(readFileSync(new URL(`../${p.photo.src}`, import.meta.url)).length > 1000, `${f}: ${p.photo.src} missing`);
+  }
+});
+
+test("rating breakdown, XML escaping", () => {
   assert.deepEqual(ratingBreakdown([{ rating: 5 }, { rating: 5 }, { rating: 4 }]).slice(0, 2),
     [{ stars: 5, count: 2 }, { stars: 4, count: 1 }]);
-  const story = [{ hour: 0 }, { hour: 4 }, { hour: 10 }, { hour: 16 }];
-  assert.equal(storyStepAt(story, 0), 0);
-  assert.equal(storyStepAt(story, 9), 1);
-  assert.equal(storyStepAt(story, 16), 3);
   assert.equal(xmlEscape(`<b>"A&B"</b>`), "&lt;b&gt;&quot;A&amp;B&quot;&lt;/b&gt;");
+});
+
+test("offers with malformed or impossible dates are ignored, not compared as strings", () => {
+  const base = { id: "x", message: "Sale", products: ["*"] };
+  const bad = { ...base, start_date: "2026-12-1", end_date: "2026-12-31" };     // "2026-12-1" > "2026-12-05" as text
+  assert.equal(activeOffer([bad], "classic-cold-brew", "2026-12-05"), null);
+  assert.equal(validOffer({ ...base, start_date: "2026-02-30", end_date: "2026-03-01" }), false);
+  assert.equal(validOffer({ ...base, start_date: "2026-12-31", end_date: "2026-12-01" }), false);
+  assert.equal(validOffer({ ...base, start_date: "2026-12-01", end_date: "2026-12-31" }), true);
+  assert.equal(isIsoDate("2028-02-29"), true);
+  assert.equal(isIsoDate("2027-02-29"), false);
+  assert.equal(parseNowOverride("?now=2026-13-01"), null);
+});
+
+test("invalid-field errors say what is expected (e.g. missing alt text)", () => {
+  const p = JSON.parse(readFileSync(new URL("../products/classic-cold-brew.json", import.meta.url)));
+  const errs = validateProduct({ ...p, image: { src: "x.svg", alt: "" } });
+  assert.equal(errs.length, 1);
+  assert.match(errs[0], /"image".*"alt"/);
+});
+
+test("chat answers are shown as plain text, with a cost line", async () => {
+  const { cleanAnswer, chatMeta } = await import("../logic.js");
+  assert.equal(cleanAnswer("Use **BREW15** at checkout.\n- step one  \n* step two"), "Use BREW15 at checkout.\n• step one\n• step two");
+  assert.equal(chatMeta({ route: "kb", model: "openai/gpt-oss-20b", input_tokens: 300, output_tokens: 110,
+    cost_inr: 0.0062, latency_s: 0.64, cache_hit: false }), "kb · gpt-oss-20b · 410 tokens · ₹0.0062 · 0.6 s");
+  assert.equal(chatMeta({ route: "order_status", model: null, input_tokens: 0, output_tokens: 0,
+    cost_inr: 0, latency_s: 0, cache_hit: false }), "order status · no LLM call · ₹0.0000 · 0.0 s");
 });

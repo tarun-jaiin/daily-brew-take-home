@@ -1,7 +1,10 @@
 // Renders a product page from products/<slug>.json and the offer banner from config/offers.json.
 // All product text is inserted with textContent (never innerHTML), so JSON content can't inject HTML.
-// Motion lives in effects.js and the 3D bottle in bottle.js; without them the page is still complete.
+// Layout: layered 3D hero (photo far, bottle middle, ice and beans front) with an intro animation, then
+// a facts strip, bento benefits, ingredients, serving steps, reviews, FAQs and a closing buy band.
+// Motion lives in effects.js and styles.css, the 3D bottle in bottle.js; without them the page is still complete.
 import { buildBottle } from "./bottle.js";
+import { initChat } from "./chat.js";
 import { initBuyBar, initEffects } from "./effects.js";
 import {
   activeOffer, averageRating, discountPercent, formatINR,
@@ -9,7 +12,7 @@ import {
 } from "./logic.js";
 
 // Used only if a product JSON has no "theme" (it's optional).
-const DEFAULT_THEME = { accent: "#d9a86c", label: "#f3e6cf", label_ink: "#2a160c", liquid: "#2a140a", label_text: "COLD BREW" };
+const DEFAULT_THEME = { accent: "#d9a86c", label: "#f3e6cf", label_ink: "#2a160c", liquid: "#2a140a", label_text: "COLD BREW", hero_word: "Cold Brew" };
 
 /** Create an element with optional class, text and attributes. */
 function el(tag, { cls, text, attrs } = {}) {
@@ -70,85 +73,134 @@ function priceBlock(p, cls) {
   return row;
 }
 
-/** Floating ice cubes and beans. Each has its own depth (--d) for parallax. Decorative only. */
+/** Floating ice cubes and beans: the FRONT layer. Each has its own depth (--d) for parallax and an
+ *  intro delay (--k). Decorative only. */
 function props() {
   const wrap = el("div", { cls: "props", attrs: { "aria-hidden": "true" } });
-  // [kind, x%, y%, depth, rotation, scale]. Kept to the edges and the upper (bottle) area
-  // so they never sit on top of the product name, price or button.
+  // [kind, x%, y%, depth, rotation, scale] as % of the scene: a loose ring around the photo and bottle.
   const items = [
-    ["ice", 6, 14, 1.0, -12, 1.0], ["ice", 80, 8, 0.6, 18, 0.8], ["ice", 84, 34, 1.3, -8, 1.1],
-    ["ice", 3, 40, 0.5, 24, 0.75], ["bean", 22, 5, 0.9, 40, 1], ["bean", 72, 24, 0.5, -30, 0.9],
-    ["bean", 12, 30, 1.4, 65, 1.05], ["bean", 93, 20, 0.7, 10, 0.8],
+    ["ice", 4, 16, 1.0, -12, 1.0], ["ice", 84, 6, 0.6, 18, 0.8], ["ice", 88, 58, 1.4, -8, 1.15],
+    ["ice", 2, 70, 0.7, 24, 0.8], ["bean", 10, 42, 1.2, 40, 1], ["bean", 78, 30, 0.6, -30, 0.9],
+    ["bean", 92, 84, 1.5, 65, 1.05], ["bean", 46, 2, 0.8, 10, 0.85],
   ];
-  for (const [kind, x, y, d, r, s] of items) {
+  items.forEach(([kind, x, y, d, r, s], k) => {
     const n = el("span", { cls: `prop ${kind}` });
-    n.style.cssText = `--x:${x}%;--y:${y}%;--d:${d};--r:${r}deg;--s:${s}`;
+    n.style.cssText = `--x:${x}%;--y:${y}%;--d:${d};--r:${r}deg;--s:${s};--k:${k}`;
     wrap.append(n);
-  }
+  });
   return wrap;
+}
+
+/** The giant word, one span per letter so the intro can raise them one after another. */
+function heroWord(text) {
+  const word = el("p", { cls: "hero-word", attrs: { "aria-hidden": "true" } });
+  [...text].forEach((ch, k) => {
+    const s = el("span", { text: ch });
+    s.style.setProperty("--k", k);
+    word.append(s);
+  });
+  return word;
+}
+
+/** Arch-framed drink photo: the FAR layer. Falls back to a warm gradient if the product has no photo. */
+function archPhoto(p, cls = "arch") {
+  const frame = el("div", { cls });
+  if (p.photo) {
+    frame.append(el("img", { attrs: { src: p.photo.src, alt: p.photo.alt, width: "800", height: "1200", decoding: "async" } }));
+  } else {
+    frame.classList.add("arch-empty");
+  }
+  return frame;
+}
+
+/** 3D scene: photo far back, our bottle in the middle, ice and beans in front. Pointer and scroll move
+ *  each layer by a different amount, which is what makes it read as depth. */
+function scene(p, theme) {
+  const sc = el("div", { cls: "scene" });
+  const far = el("div", { cls: "layer layer-far" });
+  far.append(archPhoto(p));
+  const mid = el("div", { cls: "layer layer-mid", attrs: { "aria-hidden": "true" } });
+  mid.append(el("div", { cls: "hero-glow" }), buildBottle(theme, theme.label_text));
+  sc.append(far, mid, props());
+  return sc;
 }
 
 function renderHero(p, theme) {
   const hero = el("section", { cls: "hero", attrs: { "aria-labelledby": "product-title" } });
-  hero.append(el("div", { cls: "hero-glow", attrs: { "aria-hidden": "true" } }), props());
+  hero.append(heroWord(theme.hero_word ?? theme.label_text));
 
-  const visual = el("div", { cls: "hero-visual", attrs: { role: "img", "aria-label": p.image.alt } });
-  visual.append(buildBottle(theme, theme.label_text));
-
-  const copy = el("div", { cls: "hero-copy" });
+  const copy = el("div", { cls: "hero-copy intro-up" });
   copy.append(el("p", { cls: "eyebrow", text: `Daily Brew · ${p.size}` }));
   copy.append(el("h1", { text: p.name, attrs: { id: "product-title" } }));
   copy.append(el("p", { cls: "tagline", text: p.tagline }));
   const avg = averageRating(p.reviews);
   const rating = el("a", { cls: "rating-link", attrs: { href: "#reviews-title" } });
   rating.append(stars(avg), el("span", { text: ` ${avg} · ${p.reviews.length} reviews` }));
-  copy.append(rating, priceBlock(p, "price-row"), el("p", { cls: "tax-note", text: "Inclusive of all taxes" }));
-  copy.append(el("button", { cls: "buy", text: "Add to cart", attrs: { type: "button", id: "hero-buy" } }));
+  copy.append(rating);
 
-  hero.append(visual, copy);
+  const side = el("div", { cls: "hero-side intro-up" });
+  if (p.highlights) {
+    const ul = el("ul", { cls: "highlights", attrs: { "aria-label": "At a glance" } });
+    for (const h of p.highlights) {
+      const li = el("li", { cls: "highlight" });
+      li.append(el("strong", { text: h.value }), el("span", { text: h.label }));
+      ul.append(li);
+    }
+    side.append(ul);
+  }
+  const buy = el("div", { cls: "hero-buy" });
+  buy.append(priceBlock(p, "price-row"), el("p", { cls: "tax-note", text: "Inclusive of all taxes" }),
+    el("button", { cls: "buy", text: "Add to cart", attrs: { type: "button", id: "hero-buy" } }));
+  side.append(buy);
+
+  const sc = scene(p, theme);
+  sc.setAttribute("role", "img");
+  sc.setAttribute("aria-label", p.photo ? `${p.image.alt}, in front of a photo: ${p.photo.alt}` : p.image.alt);
+  hero.append(sc, copy, side);
   return hero;
 }
 
-/** Scroll-driven brew timeline. Under reduced motion it's simply a readable list. */
-function renderStory(p, theme) {
-  const story = p.brew_story;
-  const hours = story[story.length - 1].hour;
-  const s = el("section", { cls: "story", attrs: { "aria-labelledby": "story-title" } });
-  const sticky = el("div", { cls: "story-sticky" });
-
-  const head = el("header", { cls: "story-head" });
-  head.append(el("p", { cls: "eyebrow", text: "Scroll to brew" }), el("h2", { text: `The ${hours}-hour brew`, attrs: { id: "story-title" } }));
-  const clock = el("p", { cls: "clock", attrs: { "aria-hidden": "true" } });
-  clock.append(el("span", { text: "00", attrs: { "data-clock": "" } }), el("small", { text: "h" }));
-  const bar = el("div", { cls: "story-bar", attrs: { "aria-hidden": "true" } });
-
-  const visual = el("div", { cls: "story-visual" });
-  visual.append(buildBottle(theme, theme.label_text));
-
-  const list = el("ol", { cls: "story-steps" });
-  story.forEach((step, i) => {
-    const li = el("li", { attrs: { "data-step": i } });
-    li.append(el("span", { cls: "step-hour", text: `${step.hour}h` }), el("h3", { text: step.title }), el("p", { text: step.text }));
-    list.append(li);
-  });
-  list.firstChild.classList.add("active");
-
-  sticky.append(head, clock, bar, visual, list);
-  s.append(sticky);
-  return s;
+/** Slanted strip of short facts that scrolls sideways. Decorative repeat of the hero facts and benefits. */
+function renderMarquee(p) {
+  const words = [...(p.highlights ?? []).map((h) => `${h.value} ${h.label}`), ...p.benefits.map((b) => b.title)];
+  const strip = el("div", { cls: "marquee", attrs: { "aria-hidden": "true" } });
+  const track = el("div", { cls: "marquee-track" });
+  for (let copy = 0; copy < 2; copy++) {           // two copies: the loop moves by exactly one copy
+    const run = el("p", { cls: "marquee-run" });
+    words.forEach((w) => run.append(el("span", { text: w }), el("span", { cls: "marquee-dot", text: "✦" })));
+    track.append(run);
+  }
+  strip.append(track);
+  return strip;
 }
 
-function renderBenefits(p) {
+/** Bento grid: drink photo tile, one tile per benefit, and a rating tile. */
+function renderBento(p) {
   const s = section("benefits-title", "Why you'll love it", "Made slow. Tastes effortless.");
-  const list = el("ul", { cls: "benefits" });
+  const grid = el("ul", { cls: "bento" });
+
+  const photo = el("li", { cls: "tile tile-photo reveal" });
+  photo.append(archPhoto(p, "tile-img"), el("p", { cls: "tile-caption", text: p.tagline }));
+  grid.append(photo);
+
   p.benefits.forEach((b, i) => {
-    const li = el("li", { cls: "card tilt reveal" });
-    li.style.setProperty("--i", i);
+    const li = el("li", { cls: "tile tilt reveal" });
+    li.style.setProperty("--i", i + 1);
     li.append(el("span", { cls: "card-num", text: String(i + 1).padStart(2, "0"), attrs: { "aria-hidden": "true" } }),
       el("h3", { text: b.title }), el("p", { text: b.text }));
-    list.append(li);
+    grid.append(li);
   });
-  s.append(list);
+
+  const avg = averageRating(p.reviews);
+  const score = el("li", { cls: "tile tile-dark reveal" });
+  score.style.setProperty("--i", p.benefits.length + 1);
+  const link = el("a", { cls: "tile-score", attrs: { href: "#reviews-title" } });
+  link.append(el("span", { cls: "score-num", text: String(avg) }), stars(avg),
+    el("span", { cls: "score-note", text: `from ${p.reviews.length} reviews · read them` }));
+  score.append(link);
+  grid.append(score);
+
+  s.append(grid);
   return s;
 }
 
@@ -166,12 +218,12 @@ function renderIngredients(p) {
 }
 
 function renderServe(p) {
-  const s = section("serve-title", "Ritual", "How to serve");
+  const s = section("serve-title", "Ritual", "How to serve", "serve-block");
   const list = el("ol", { cls: "serve" });
   p.how_to_serve.forEach((t, i) => {
-    const li = el("li", { cls: "card reveal" });
+    const li = el("li", { cls: "step reveal" });
     li.style.setProperty("--i", i);
-    li.append(el("span", { cls: "card-num", text: String(i + 1).padStart(2, "0"), attrs: { "aria-hidden": "true" } }), el("p", { text: t }));
+    li.append(el("span", { cls: "step-num", text: String(i + 1).padStart(2, "0"), attrs: { "aria-hidden": "true" } }), el("p", { text: t }));
     list.append(li);
   });
   s.append(list);
@@ -179,7 +231,7 @@ function renderServe(p) {
 }
 
 function renderFaqs(p) {
-  const s = section("faq-title", "Good to know", "FAQs");
+  const s = section("faq-title", "Good to know", "FAQs", "faq-block");
   const wrap = el("div", { cls: "faqs reveal" });
   p.faqs.forEach((f) => {
     // <details> is keyboard- and screen-reader-accessible with no JS.
@@ -191,11 +243,22 @@ function renderFaqs(p) {
   return s;
 }
 
+function reviewCard(r) {
+  const li = el("li", { cls: "review card" });
+  li.append(stars(r.rating), el("p", { cls: "review-text", text: `“${r.text}”` }));
+  const who = el("p", { cls: "review-meta" });
+  who.append(el("strong", { text: r.name }), el("span", { text: r.city ? ` · ${r.city}` : "" }));
+  who.append(el("br"), el("time", { text: r.date, attrs: { datetime: r.date } }));
+  if (r.verified) who.append(el("span", { cls: "verified", text: " · Verified buyer" }));
+  li.append(who);
+  return li;
+}
+
 function renderReviews(p) {
-  const s = section("reviews-title", "Reviews", "Loved by early risers");
+  const s = section("reviews-title", "Reviews", "Loved by early risers", "reviews-block");
   const avg = averageRating(p.reviews);
 
-  const summary = el("div", { cls: "review-summary card reveal" });
+  const summary = el("div", { cls: "review-summary reveal" });
   const score = el("p", { cls: "score" });
   score.append(el("span", { cls: "score-num", text: String(avg) }), stars(avg),
     el("span", { cls: "score-note", text: `Based on ${p.reviews.length} reviews` }));
@@ -212,18 +275,39 @@ function renderReviews(p) {
   }
   summary.append(score, bars);
 
-  const list = el("ul", { cls: "reviews", attrs: { tabindex: "0", "aria-label": "Customer reviews, scroll sideways" } });
-  [...p.reviews].sort((a, b) => b.date.localeCompare(a.date)).forEach((r) => {
-    const li = el("li", { cls: "review card" });
-    li.append(stars(r.rating), el("p", { cls: "review-text", text: `“${r.text}”` }));
-    const who = el("p", { cls: "review-meta" });
-    who.append(el("strong", { text: r.name }), el("span", { text: r.city ? ` · ${r.city}` : "" }));
-    who.append(el("br"), el("time", { text: r.date, attrs: { datetime: r.date } }));
-    if (r.verified) who.append(el("span", { cls: "verified", text: " · Verified buyer" }));
-    li.append(who);
-    list.append(li);
-  });
-  s.append(summary, list);
+  // Gliding strip of reviews. The second copy only fills the loop: hidden from screen readers and
+  // dropped under reduced motion, where the first copy becomes a normal sideways-scrolling list.
+  const sorted = [...p.reviews].sort((a, b) => b.date.localeCompare(a.date));
+  const strip = el("div", { cls: "review-strip", attrs: { role: "region", tabindex: "0", "aria-label": "Customer reviews" } });
+  const track = el("div", { cls: "review-track" });
+  const list = el("ul", { cls: "reviews" });
+  const echo = el("ul", { cls: "reviews echo", attrs: { "aria-hidden": "true" } });
+  // With only a few reviews one copy is narrower than a wide screen, so repeat cards to at least 6;
+  // the repeats are aria-hidden so screen readers hear each review once.
+  const n = Math.max(sorted.length, 6);
+  for (let i = 0; i < n; i++) {
+    const r = sorted[i % sorted.length];
+    const card = reviewCard(r);
+    if (i >= sorted.length) card.setAttribute("aria-hidden", "true");
+    list.append(card);
+    echo.append(reviewCard(r));
+  }
+  track.append(list, echo);
+  strip.append(track);
+  s.append(summary, strip);
+  return s;
+}
+
+/** Closing band: photo, price and a second Add to cart. */
+function renderCta(p) {
+  const s = el("section", { cls: "cta", attrs: { "aria-labelledby": "cta-title" } });
+  const text = el("div", { cls: "cta-text reveal" });
+  text.append(el("p", { cls: "eyebrow", text: "Ready when you are" }), el("h2", { text: "Ready to brew?", attrs: { id: "cta-title" } }),
+    el("p", { cls: "cta-sub", text: `${p.name} · ${p.size}` }), priceBlock(p, "price-row"),
+    el("button", { cls: "buy buy-light", text: "Add to cart", attrs: { type: "button" } }));
+  const pic = el("div", { cls: "cta-pic reveal" });
+  pic.append(archPhoto(p));
+  s.append(text, pic);
   return s;
 }
 
@@ -237,6 +321,14 @@ function renderBuyBar(p) {
   info.append(txt);
   bar.append(info, el("button", { cls: "buy", text: "Add to cart", attrs: { type: "button" } }));
   return bar;
+}
+
+/** Photo credit in the footer (the Unsplash License doesn't require it, but it's the right thing to do). */
+function renderCredit(photo) {
+  if (!photo) return;
+  const note = el("p", { cls: "credit" });
+  note.append(el("span", { text: "Drink photo: " }), el("a", { text: photo.credit, attrs: { href: photo.credit_url, rel: "noopener" } }));
+  document.querySelector(".site-footer").append(note);
 }
 
 function applyTheme(theme) {
@@ -285,7 +377,10 @@ async function main() {
 
   let product;
   try { product = await fetchJSON(`products/${slug}.json`); }
-  catch (e) { return showError("Product not found", [e.message]); }
+  catch (e) {
+    console.error(e);                     // details for developers; customers get a plain message
+    return showError("Product not found", ["We couldn't find this product. Please check the link."]);
+  }
 
   const problems = validateProduct(product);
   if (problems.length) return showError(`Product data error in products/${slug}.json`, problems);
@@ -294,18 +389,18 @@ async function main() {
   applyTheme(theme);
   document.title = `${product.name} (${product.size}) · Daily Brew`;
   const main = document.getElementById("main");
-  const sections = [renderHero(product, theme)];
-  if (product.brew_story) sections.push(renderStory(product, theme));
-  sections.push(renderBenefits(product), renderIngredients(product), renderServe(product),
-    renderFaqs(product), renderReviews(product));
+  const sections = [renderHero(product, theme), renderMarquee(product), renderBento(product),
+    renderIngredients(product), renderServe(product), renderReviews(product), renderFaqs(product), renderCta(product)];
   const bar = renderBuyBar(product);
   main.replaceChildren(...sections);
   document.body.append(bar);
   main.setAttribute("aria-busy", "false");
 
+  renderCredit(product.photo);
   initBuyBar(document.getElementById("hero-buy"), bar);
-  initEffects(main, product);
+  initEffects(main);
   loadBanner(slug);
+  initChat(product.name);              // only appears when brewbuddy/server.py is running
 }
 
 main();

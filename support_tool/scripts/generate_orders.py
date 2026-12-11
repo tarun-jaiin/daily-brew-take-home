@@ -54,14 +54,20 @@ FIRST_NAMES = ["Aarav", "Vivaan", "Aditya", "Arjun", "Sai", "Reyansh", "Krishna"
                "Zoya", "Imran", "Gurpreet", "Simran", "Arnav", "Mihir", "Varun", "Anjali", "Rekha", "Joseph"]
 LAST_INITIALS = "ABCDGIJKMNPRSTVY"
 
-WISMO_MESSAGES = [  # "Where is my order?" style messages, English + Hinglish
-    "where is my order??", "Order not received yet, please check", "my order kab aayega?",
-    "It's been a week, still no delivery. What's going on?", "Can you share tracking for my order?",
-    "parcel abhi tak nahi aaya", "Hi, order status please", "Courier says delivered but I didn't get it",
-    "I never got my coffee, refund please", "Why is my order still not shipped?",
-    "Bottle arrived leaking, need replacement", "When will my cold brew arrive? Need it for a party",
-    "WORST service, 10 days and nothing!!", "delivery boy didn't come, please help",
-]
+# Customer messages by the order's current status, so each ticket makes sense next to its order.
+# English + Hinglish, as real WhatsApp/Instagram support messages are.
+MESSAGES_BY_STATUS = {
+    "packed": ["Why is my order still not shipped?", "my order kab aayega?", "Hi, order status please",
+               "When will my cold brew arrive? Need it for a party", "Order placed 2 days ago, any update?"],
+    "shipped": ["where is my order??", "Can you share tracking for my order?", "parcel abhi tak nahi aaya",
+                "Order not received yet, please check", "delivery boy didn't come, please help"],
+    "shipped_late": ["It's been over a week, still no delivery. What's going on?",
+                     "WORST service, 10 days and nothing!!", "tracking hasn't moved for days, please check"],
+    "delivered": ["Courier says delivered but I didn't get it", "Bottle arrived leaking, need replacement",
+                  "Box was crushed and one bottle cap is broken"],
+    "returned": ["I never got my coffee, refund please", "When will I get the refund for my return?",
+                 "refund kab tak aayega?"],
+}
 CHANNELS = [("whatsapp", 50), ("email", 25), ("instagram", 15), ("phone", 10)]
 
 
@@ -150,17 +156,27 @@ def generate(n_orders: int, seed: int = SEED) -> tuple[list[list[str]], list[lis
 
 def make_tickets(rng: random.Random, orders: list[list[str]], n: int) -> list[list[str]]:
     """Tickets from customers with recent orders; some customers get 2-3 open tickets (flag)."""
-    recent = [o for o in orders[len(SAMPLE_ORDERS):] if o[3] >= (TODAY - timedelta(days=21)).strftime("%Y-%m-%d")]
+    latest = {}                                    # phone -> that customer's newest order
+    for o in orders:
+        if o[1] not in latest or o[3] > latest[o[1]][3]:
+            latest[o[1]] = o
+    sample_phones = {o[1] for o in SAMPLE_ORDERS}
+    cutoff = (TODAY - timedelta(days=21)).strftime("%Y-%m-%d")
+    recent = [o for o in latest.values() if o[3] >= cutoff and o[1] not in sample_phones]
+    recent.sort(key=lambda o: o[0])                # fixed order -> same output for the same seed
     tickets, num = [], 503
     while len(tickets) < n and recent:
         o = rng.choice(recent)
         repeats = rng.choices([1, 2, 3], weights=[80, 15, 5])[0]       # chasing customers
         start = datetime.fromisoformat(o[3]) + timedelta(days=rng.uniform(1, 6))
+        key = o[4]
+        if key == "shipped" and o[10] and o[10] < (TODAY - timedelta(days=7)).strftime("%Y-%m-%d"):
+            key = "shipped_late"
         for k in range(repeats):
             ts = min(start + timedelta(hours=k * rng.uniform(4, 30)), TODAY - timedelta(minutes=30)).replace(second=0, microsecond=0)
             status = "open" if repeats > 1 else weighted(rng, [("open", 65), ("closed", 35)])[0]
             tickets.append([f"T{num}", o[1], ts.strftime("%Y-%m-%dT%H:%M:%S"),
-                            weighted(rng, CHANNELS)[0], rng.choice(WISMO_MESSAGES), status])
+                            weighted(rng, CHANNELS)[0], rng.choice(MESSAGES_BY_STATUS[key]), status])
             num += 1
     return tickets[:n]
 

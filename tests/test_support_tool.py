@@ -154,3 +154,17 @@ def test_generated_orders_are_consistent():
             assert o[5] == o[6] == o[10] == ""                       # no courier/AWB before shipping
         else:
             assert o[6].startswith(prefix[o[5]])                     # AWB matches courier
+
+
+def test_generated_ticket_messages_match_the_latest_order():
+    """A "where is my order?" message must never sit next to a delivered order (and so on)."""
+    from generate_orders import MESSAGES_BY_STATUS
+    orders, tickets = generate(1000)
+    latest = {}
+    for o in orders:
+        if o[1] not in latest or o[3] > latest[o[1]][3]:
+            latest[o[1]] = o
+    for t in tickets[len(SAMPLE_TICKETS):]:
+        status = latest[t[1]][4]
+        allowed = MESSAGES_BY_STATUS[status] + (MESSAGES_BY_STATUS["shipped_late"] if status == "shipped" else [])
+        assert t[4] in allowed, (t, status)

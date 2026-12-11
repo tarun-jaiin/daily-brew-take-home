@@ -8,28 +8,55 @@
   <script type="module" src="app.js"></script>
 </head>
 <body>
-  <header><h1>Where is my order?</h1><p class="today" id="today"></p></header>
+  <header class="topbar">
+    <div>
+      <h1>Where is my order?</h1>
+      <p class="sub">Daily Brew support desk · <span id="today">loading…</span></p>
+    </div>
+  </header>
+
   <main>
-    <section aria-labelledby="search-h">
-      <h2 id="search-h">Search</h2>
+    <!-- At-a-glance numbers; each one jumps to the list it counts. -->
+    <section class="stats" aria-label="Summary">
+      <button class="stat" type="button" data-jump="tickets-h" data-filter="all">
+        <span class="stat-num" id="stat-open">–</span><span class="stat-label">open tickets</span>
+      </button>
+      <button class="stat warn" type="button" data-jump="tickets-h" data-filter="late">
+        <span class="stat-num" id="stat-late">–</span><span class="stat-label">late shipments</span>
+      </button>
+      <button class="stat warn" type="button" data-jump="tickets-h" data-filter="repeat">
+        <span class="stat-num" id="stat-repeat">–</span><span class="stat-label">customers with 2+ open tickets</span>
+      </button>
+    </section>
+
+    <section class="card" aria-labelledby="search-h">
+      <h2 id="search-h">Find a customer</h2>
       <form id="search-form" role="search">
-        <label for="q">Phone, order ID or AWB</label>
+        <label for="q">Phone number, order ID or AWB</label>
         <div class="row">
-          <input id="q" name="q" autocomplete="off" placeholder="+91 98765 00011 · DB10231 · DL883201">
+          <input id="q" name="q" autocomplete="off" placeholder="e.g. +91 98765 00011 · DB10231 · DL883201">
           <button type="submit">Search</button>
         </div>
       </form>
       <div id="search-result" aria-live="polite"></div>
     </section>
 
-    <section aria-labelledby="flags-h">
-      <h2 id="flags-h">Flags</h2>
-      <div id="flags"></div>
+    <section class="card" aria-labelledby="tickets-h">
+      <div class="section-head">
+        <h2 id="tickets-h">Open tickets <span id="ticket-count" class="muted"></span></h2>
+        <div class="tabs" role="group" aria-label="Filter tickets">
+          <button type="button" class="tab" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="tab" data-filter="late" aria-pressed="false">Late shipment</button>
+          <button type="button" class="tab" data-filter="repeat" aria-pressed="false">Repeat customer</button>
+        </div>
+      </div>
+      <p class="hint">Oldest first. Each ticket shows the customer's latest order and a suggested reply you can edit before sending.</p>
+      <div id="tickets"></div>
     </section>
 
-    <section aria-labelledby="tickets-h">
-      <h2 id="tickets-h">Open tickets <span id="ticket-count"></span></h2>
-      <div id="tickets"></div>
+    <section class="card" aria-labelledby="flags-h">
+      <h2 id="flags-h">Flags</h2>
+      <div id="flags"></div>
     </section>
   </main>
 </body>

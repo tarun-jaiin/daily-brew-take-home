@@ -1,6 +1,7 @@
 """Run baseline and every ablation step on the eval questions, 3 runs each.
 
     python eval/run_eval.py          # resumable: skips (config, run, question) already in answers.jsonl
+    python eval/run_eval.py "+cache (= mine)" "+model routing"   # only these configs, in this order
 
 Writes:
   eval/answers.jsonl     one line per answer: tokens, latency, model, route, retries...
@@ -84,12 +85,14 @@ def pace(record: dict) -> None:
         time.sleep((record["input_tokens"] + record["output_tokens"]) / TOKENS_PER_MINUTE * 60)
 
 
-def run_answers() -> None:
+def run_answers(only: list[str] | None = None) -> None:
+    """Answer every question for each config (or only the named ones, in the given order)."""
     questions = load_questions()
+    configs = CONFIGS if not only else [next(c for c in CONFIGS if c[0] == name) for name in only]
     done = done_keys()
     get_index(); embed(["warm-up"])            # load the embedding model before any timing
     with ANSWERS.open("a", encoding="utf-8") as out:
-        for config, flags in CONFIGS:
+        for config, flags in configs:
             for run in range(1, RUNS + 1):
                 assistant.cache.clear()
                 for qi, question in enumerate(questions, start=1):
@@ -149,5 +152,5 @@ if __name__ == "__main__":
     (ROOT / "eval/retrieval.json").write_text(json.dumps(retrieval_hit_rates(), indent=2), encoding="utf-8")
     (ROOT / "eval/cache_check.json").write_text(json.dumps(cache_check(), indent=2, ensure_ascii=False), encoding="utf-8")
     print("retrieval + cache checks written")
-    run_answers()
+    run_answers(sys.argv[1:])
     print("done")

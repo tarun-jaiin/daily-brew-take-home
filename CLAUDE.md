@@ -41,15 +41,16 @@ python support_tool/scripts/generate_orders.py   # fixed seed -> support_tool/da
 python support_tool/app.py                       # http://127.0.0.1:8000
 python support_tool/scripts/benchmark.py         # 1 lakh orders -> support_tool/benchmark_results.md
 
-# Part A
-cd product_page && python3 -m http.server 8765   # http://localhost:8765/?product=hazelnut-cold-brew
+# Part A (+ Brew Buddy chat on the page)
+python brewbuddy/server.py                       # page + chat: http://127.0.0.1:8765/?product=classic-cold-brew
+cd product_page && python3 -m http.server 8765   # static page only: http://localhost:8765/?product=hazelnut-cold-brew
 npm test                                         # in product_page/
 ```
 
 ## LLM providers
 - Groq runs BOTH baseline (`openai/gpt-oss-120b`) and brewbuddy (`gpt-oss-20b` small / `gpt-oss-120b` big),
   through one shared call path in `brewbuddy/llm.py`. Never mix providers inside a measured run.
-- Gemini (`gemini-3.8-flash`) is used only as the LLM judge. Free tier: ~20 requests/day per model, so judge in batches.
+- Gemini (`gemini-3.6-flash`) is used only as the LLM judge. Free tier: ~20 requests/day per model, so judge in batches. (3.8-flash and 3.7-flash share one daily quota, which ran out; all answers are judged with 3.6-flash so one judge scores everything.)
 - Groq free tier: 8,000 tokens/minute per model. The eval paces requests outside the timed region.
 - Token counts come from API usage fields, never estimates. gpt-oss output tokens include reasoning tokens.
 - Prices and USD->INR live in `config/pricing.yaml` with source URLs and dates.

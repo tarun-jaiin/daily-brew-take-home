@@ -18,15 +18,34 @@ const PRODUCT_SCHEMA = {
   reviews: (v) => listOf(v, validReview, 1),
 };
 
+/** What each field should look like, shown in the error so an editor knows how to fix it. */
+const EXPECTED = {
+  slug: "lowercase letters, digits and dashes",
+  price: "a number above 0", mrp: "a number above 0", currency: '"INR"',
+  image: 'an object with non-empty "src" and "alt" (alt text is required for accessibility)',
+  benefits: 'at least 3 items, each with "title" and "text"',
+  ingredients: "at least 1 non-empty string", how_to_serve: "at least 1 non-empty string",
+  faqs: 'at least 4 items, each with "q" and "a"',
+  reviews: 'at least 1 item with "name", "rating" (whole number 1-5), "date" (YYYY-MM-DD) and "text"',
+  theme: 'hex colours (#rrggbb) for "accent", "label", "label_ink", "liquid", "label_text" (max 12 characters) and optional "hero_word" (max 12)',
+  highlights: '1-3 items, each with "value" (max 8 characters) and "label" (max 24)',
+  photo: 'an object with "src" (an image in images/, .webp/.jpg/.png), non-empty "alt", "credit" and "credit_url" (https link)',
+};
+
 /** Optional fields: may be absent, but must be valid if present. */
 const OPTIONAL_SCHEMA = {
   // Per-product look, so one template renders each product in its own colours.
   theme: (v) => isObject(v) && ["accent", "label", "label_ink", "liquid"].every((k) => isHexColor(v[k]))
-    && nonEmptyString(v.label_text) && v.label_text.length <= 12,
-  // The scroll-driven "16-hour brew" timeline. Hours must be in order.
-  brew_story: (v) => listOf(v, (s) => Number.isInteger(s.hour) && s.hour >= 0 && s.hour <= 24
-    && nonEmptyString(s.title) && nonEmptyString(s.text), 2)
-    && v.every((s, i) => i === 0 || s.hour > v[i - 1].hour),
+    && nonEmptyString(v.label_text) && v.label_text.length <= 12
+    && (v.hero_word === undefined || (nonEmptyString(v.hero_word) && v.hero_word.length <= 12)),
+  // Up to 3 short facts shown as pills in the hero, e.g. { value: "150 mg", label: "caffeine per bottle" }.
+  highlights: (v) => listOf(v, (h) => nonEmptyString(h.value) && h.value.length <= 8
+    && nonEmptyString(h.label) && h.label.length <= 24, 1) && v.length <= 3,
+  // The served-drink photo behind the 3D bottle. Local file only (no hot-linking), and a credit is
+  // required because the photos are third-party (Unsplash License).
+  photo: (v) => isObject(v) && typeof v.src === "string" && /^images\/[a-z0-9-]+\.(webp|jpg|png)$/.test(v.src)
+    && nonEmptyString(v.alt) && nonEmptyString(v.credit)
+    && typeof v.credit_url === "string" && v.credit_url.startsWith("https://"),
 };
 
 function isHexColor(v) { return typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v); }
@@ -39,6 +58,11 @@ function validReview(r) {
     && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && nonEmptyString(r.text);
 }
 
+function invalid(field) {
+  const want = EXPECTED[field] ?? "a non-empty string";
+  return `Field "${field}" has an invalid value (expected ${want}).`;
+}
+
 /**
  * Check a product object. Returns a list of human-readable problems ([] = valid).
  * Every problem names the field, so a content editor knows exactly what to fix.
@@ -48,10 +72,10 @@ export function validateProduct(p) {
   const errors = [];
   for (const [field, check] of Object.entries(PRODUCT_SCHEMA)) {
     if (!(field in p)) errors.push(`Missing field "${field}".`);
-    else if (!check(p[field])) errors.push(`Field "${field}" has an invalid value.`);
+    else if (!check(p[field])) errors.push(invalid(field));
   }
   for (const [field, check] of Object.entries(OPTIONAL_SCHEMA)) {
-    if (field in p && !check(p[field])) errors.push(`Field "${field}" has an invalid value.`);
+    if (field in p && !check(p[field])) errors.push(invalid(field));
   }
   if (errors.length === 0 && p.price > p.mrp) errors.push(`"price" (${p.price}) is higher than "mrp" (${p.mrp}).`);
   return errors;
@@ -84,15 +108,28 @@ export function todayIn(timeZone = "Asia/Kolkata", now = new Date()) {
  * Inclusive on both ends. ISO date strings compare correctly as plain strings.
  */
 export function activeOffer(offers, slug, today) {
-  return offers.find((o) =>
-    o.start_date <= today && today <= o.end_date
+  return offers.find((o) => validOffer(o)
+    && o.start_date <= today && today <= o.end_date
     && (o.products.includes("*") || o.products.includes(slug))) ?? null;
+}
+
+/** A real calendar date written exactly as YYYY-MM-DD (so string comparison is date comparison). */
+export function isIsoDate(v) {
+  if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const d = new Date(`${v}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
+}
+
+/** An offer is used only if its dates are real, in order, and it targets a product list. */
+export function validOffer(o) {
+  return isObject(o) && isIsoDate(o.start_date) && isIsoDate(o.end_date) && o.start_date <= o.end_date
+    && Array.isArray(o.products) && nonEmptyString(o.message);
 }
 
 /** Read ?now=YYYY-MM-DD (demo override). Returns null if absent or malformed. */
 export function parseNowOverride(search) {
   const v = new URLSearchParams(search).get("now");
-  return v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
+  return isIsoDate(v) ? v : null;
 }
 
 /** Read ?product=<slug>; only [a-z0-9-] allowed so it can't point outside products/. */
@@ -107,14 +144,25 @@ export function ratingBreakdown(reviews) {
   return [5, 4, 3, 2, 1].map((stars) => ({ stars, count: reviews.filter((r) => r.rating === stars).length }));
 }
 
-/** Index of the brew-story step reached at a given hour (last step whose hour <= hour). */
-export function storyStepAt(story, hour) {
-  let index = 0;
-  story.forEach((s, i) => { if (s.hour <= hour) index = i; });
-  return index;
-}
-
 /** Escape text for safe use inside SVG/XML markup. */
 export function xmlEscape(text) {
   return String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[c]);
+}
+
+/** Chat answers come back as light Markdown; show them as plain text (bold markers removed, bullets kept). */
+export function cleanAnswer(text) {
+  return String(text)
+    .replace(/\*\*(.+?)\*\*/g, "$1")          // **bold** -> bold
+    .replace(/^\s*[*-]\s+/gm, "• ")           // "- item" / "* item" -> "• item"
+    .replace(/[ \t]+$/gm, "")                 // trailing spaces Markdown uses for line breaks
+    .trim();
+}
+
+/** One-line "what did this answer cost" note shown under each chat reply. */
+export function chatMeta(r) {
+  const who = r.model ? r.model.replace(/^openai\//, "") : "no LLM call";
+  const parts = [r.route.replace("_", " "), r.cache_hit ? "cached" : who];
+  if (r.model && !r.cache_hit) parts.push(`${r.input_tokens + r.output_tokens} tokens`);
+  parts.push(`₹${r.cost_inr.toFixed(4)}`, `${r.latency_s.toFixed(1)} s`);
+  return parts.join(" · ");
 }

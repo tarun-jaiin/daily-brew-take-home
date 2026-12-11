@@ -23,11 +23,24 @@ Smaller ones, caught the same way (by running things instead of trusting the cla
 - The product name and size were hard-coded in the 3D bottle's label ("COLD BREW · 200 ML"), which breaks the "nothing hard-coded" requirement.
 - The README claimed install times and sizes that were never measured.
 - The README still said `llama-3.3-70b` and `max_tokens 300` after the code had moved to gpt-oss and 1024.
+- The offer-banner test checked the `hidden` *flag*, not what was on screen. A CSS `display: flex` rule overrode `hidden`, so on days with no offer an empty strip still showed, and the test passed anyway. I found it in a 1024 px screenshot. The test now measures the banner's real height; it failed 3 cases before the CSS fix and passes after.
 
 ## A decision I made against the AI's suggestion
 
-**The product page design.** After Parts B and C, the AI reviewed the plain product page and recommended targeted fixes: a product image, a sticky buy bar, a rating breakdown. It also warned that "3D" sites often load multi-MB libraries and stutter on phones, and suggested doing any redesign only after the eval.
+**Answer quality first, cost second.** The AI optimized Brew Buddy for cost. Its prompt said "answer in 1–3 short sentences", and its health rule said only "don't say if it's safe, tell them to see a doctor". That made the numbers look great, but the answers got thin. The pregnancy answer was just "I'm not sure, consult your doctor". The storage answer dropped the 2–6 °C temperature, and a Hinglish question got a reply in Devanagari script.
 
-I decided to go further: a page that people remember. It has a real 3D bottle, parallax, and a scroll-driven "16-hour brew" story, in a warm, premium style instead of the futuristic one it first proposed. I kept the assessment as the guardrail. Everything still comes from the product JSON, the date-bound banner and its tests are unchanged, and the page must still pass the 375 px check. It must also turn all motion off for `prefers-reduced-motion`.
+I told it not to optimize only for money: every customer should get a complete, relevant answer, and the cost table should show whatever that really costs. The changes:
+- **Health answers** now give the real caffeine facts and decaf options, say products are "food, not medicine", and end with "please consult your doctor". They still never say "safe" or suggest an amount.
+- **Prompt:** asks for complete answers with the specific numbers and conditions, stays on the question, and replies in Hinglish to Hinglish.
+- **Knowledge base:** reviewing failed answers exposed an ambiguous entry (kb-016), which I clarified. Both versions were then re-measured from scratch.
 
-**Result:** No 3D library and no image downloads: the whole page is 17 KB gzipped. All tests and the 375 px check pass. Per-product colours from JSON (Classic vs Hazelnut) now show the "one template, many products" requirement visually.
+**Why:** The brief says "cheaper *without making answers worse*". A cheap answer that doesn't help the customer just moves the cost to the support team.
+
+**Result (from `eval/results.md`):** the cheapest version cost ₹7.69 per 1,000 questions (first commit); the final one costs ₹12.67, still 76% below the baseline's ₹53.47, and it scores 14.7/15 on the judge vs the baseline's 13.3.
+
+### Also: the product page design
+After Parts B and C, the AI reviewed the plain product page and recommended targeted fixes: a product image, a sticky buy bar, a rating breakdown. It also warned that "3D" sites often load multi-MB libraries and stutter on phones, and suggested doing any redesign only after the eval.
+
+I decided to go further: a page that people remember. The first version had a real 3D bottle, parallax and a scroll-driven "16-hour brew" story. After seeing it, the client didn't like the scroll-driven story and asked for a landing-style page with an opening animation and real drink photography. So the final version replaces the story with a **layered 3D parallax hero**: a served-drink photo far back, our 3D bottle in the middle, ice and beans in front, each moving by its own depth. It opens with a short intro animation and is followed by a bento grid, reviews strip and a closing buy band. I kept the assessment as the guardrail. Everything still comes from the product JSON, the date-bound banner and its tests are unchanged, and the page must still pass the 375 px check. It must also turn all motion off for `prefers-reduced-motion`. The photos are licensed (Unsplash License), credited and stored locally, and the client's own reference photo and the Dribbble shot were used only as direction, not copied.
+
+**Result:** Still no 3D library: the page code, including the chat, is 23 KB gzipped, plus one 21 KB WebP photo per product. All 18 tests and the 375 px check pass. Per-product word, photo and colours from JSON (Classic vs Hazelnut) show the "one template, many products" requirement visually.

@@ -13,6 +13,7 @@ import numpy as np
 @dataclass
 class SemanticCache:
     threshold: float
+    max_entries: int = 1000          # oldest answer is dropped first, so memory can't grow forever
     vectors: list[np.ndarray] = field(default_factory=list)
     answers: list[dict] = field(default_factory=list)
 
@@ -30,6 +31,8 @@ class SemanticCache:
         """Store an answer under its question vector."""
         self.vectors.append(q_vec)
         self.answers.append(answer)
+        if len(self.vectors) > self.max_entries:
+            del self.vectors[0], self.answers[0]
 
     def clear(self) -> None:
         """Forget everything (the eval clears between runs so later runs aren't all hits)."""

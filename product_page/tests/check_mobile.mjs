@@ -77,7 +77,7 @@ try {
       state = await evaluate(send, `({
         ready: document.querySelector('main')?.getAttribute('aria-busy') === 'false' || !!document.querySelector('.error-box'),
         innerWidth, scrollWidth: document.documentElement.scrollWidth,
-        bannerVisible: !document.getElementById('offer-banner').hidden,
+        bannerVisible: document.getElementById('offer-banner').getBoundingClientRect().height > 0,   // what's on screen, not just the hidden flag
         bannerText: document.getElementById('offer-banner').textContent.trim(),
         h1: document.querySelector('h1')?.textContent ?? '',
       })`);
@@ -86,7 +86,7 @@ try {
     await sleep(300); // banner loads after the product
 
     state = await evaluate(send, `({ innerWidth, scrollWidth: document.documentElement.scrollWidth,
-      bannerVisible: !document.getElementById('offer-banner').hidden,
+      bannerVisible: document.getElementById('offer-banner').getBoundingClientRect().height > 0,   // on screen, not just the hidden flag
       bannerText: document.getElementById('offer-banner').textContent.trim(),
       h1: document.querySelector('h1')?.textContent ?? '' })`);
 

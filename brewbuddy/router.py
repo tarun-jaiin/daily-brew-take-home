@@ -3,7 +3,7 @@
 Routes:
   order_status -> fixed handover message, no LLM
   off_topic    -> fixed polite decline, no LLM
-  medical      -> retrieval + LLM, with kb-003 forced in and a doctor instruction
+  medical      -> retrieval + LLM, with safety + caffeine entries forced in and a doctor instruction
   kb           -> retrieval + LLM
 
 Plain regexes on purpose: they are free, instant, and every decision can be

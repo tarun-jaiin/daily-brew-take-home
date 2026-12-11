@@ -34,11 +34,14 @@ def _result(question: str, answer: str, route_name: str, start: float, *, model:
 
 
 def _facts_for(route_name: str, retrieved) -> list:
-    """KB entries to send. Medical questions always include kb-003 (safety rule)."""
-    entries = list(retrieved.entries) if retrieved else get_index().entries
-    if route_name == "medical" and all(e.id != "kb-003" for e in entries):
-        entries = [entry_by_id("kb-003")] + entries[:-1]
-    return entries
+    """KB entries to send. Medical questions always get the safety + caffeine entries,
+    plus the best retrieved entry that isn't one of them."""
+    entries = list(retrieved.entries) if retrieved else list(get_index().entries)
+    if route_name != "medical":
+        return entries
+    forced = [entry_by_id(i) for i in _config["retrieval"]["medical_kb_ids"]]
+    extra = [e for e in entries if e.id not in {f.id for f in forced}]
+    return forced + extra[:1] if retrieved else forced + extra
 
 
 def answer(question: str, flags: dict | None = None) -> dict:

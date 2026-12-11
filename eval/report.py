@@ -8,13 +8,20 @@ eval/cache_check.json, config/pricing.yaml.
 import csv
 import json
 import statistics
+import sys
 from collections import defaultdict
 from pathlib import Path
 
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from brewbuddy.cost import cost_inr  # noqa: E402  (one formula for the report and the chat)
+
 OUT = ROOT / "eval" / "results.md"
+# Display names. "+short prompt" is the config's name in answers.jsonl; after the answer-quality rules
+# were added the prompt is no longer shorter than the baseline's, so the table says what it really is.
+LABELS = {"+short prompt": "+my prompt (quality rules)"}
 CONFIG_ORDER = ["baseline", "+short prompt", "+router", "+retrieval", "+model routing", "+cache (= mine)"]
 
 
@@ -32,13 +39,21 @@ def load_verdicts() -> tuple[dict, list[dict]]:
     return {(int(r["q"]), r["answer"]): r["judge_verdict"] for r in rows}, rows
 
 
-def cost_inr(r: dict, pricing: dict) -> float:
-    """₹ for one answer = (in × in_price + out × out_price) / 1e6 × USD→INR. No model = ₹0."""
-    if not r["model"]:
-        return 0.0
-    p = pricing["models"][r["model"]]
-    usd = (r["input_tokens"] * p["input_usd_per_1m"] + r["output_tokens"] * p["output_usd_per_1m"]) / 1e6
-    return usd * pricing["usd_to_inr"]
+def hand_good(rows: list[dict], judgment_rows: list[dict]) -> str:
+    """Good answers out of 15 for run 1, scored by hand (eval/score_by_hand.py); the PDF's main measure."""
+    human = {(int(r["q"]), r["answer"]): r.get("human_score", "").strip().upper() for r in judgment_rows}
+    scores = [human.get((r["q"], r["answer"]), "") for r in rows if r["run"] == 1]
+    if len(scores) != 15 or any(x not in ("PASS", "FAIL") for x in scores):
+        return "not scored yet"
+    return f"{sum(x == 'PASS' for x in scores)}/15"
+
+
+def complete_runs(rows: list[dict]) -> list[dict]:
+    """Keep only runs where all 15 questions were answered, so a half-finished run can't skew a mean."""
+    count = defaultdict(int)
+    for r in rows:
+        count[r["run"]] += 1
+    return [r for r in rows if count[r["run"]] == 15]
 
 
 def p95(values: list[float]) -> float:
@@ -88,6 +103,8 @@ def main() -> None:
     by_cfg = defaultdict(list)
     for r in answers:
         by_cfg[r["config"]].append(r)
+    by_cfg = {c: complete_runs(rows) for c, rows in by_cfg.items()}
+    by_cfg = defaultdict(list, {c: rows for c, rows in by_cfg.items() if rows})
     configs = [c for c in CONFIG_ORDER if c in by_cfg]
     s = {c: summarize(by_cfg[c], verdicts, pricing) for c in configs}
 
@@ -105,17 +122,20 @@ def main() -> None:
         L.append(f"- `{m}`: input ${v['input_usd_per_1m']}, output ${v['output_usd_per_1m']}")
     L += ["", "output_tokens = Groq `usage.completion_tokens`, which includes the model's hidden reasoning tokens (billed as output).", ""]
 
-    def row(c: str, label: str) -> str:
+    def row(c: str, label: str, hand: bool = False) -> str:
         x = s[c]
+        extra = f" {hand_good(by_cfg[c], judgment_rows)} |" if hand else ""
         return (f"| {label} | {x['avg_in']:.0f} | {x['avg_out']:.0f} | {x['cost_1000']:.2f} | "
-                f"{x['avg_lat']:.2f} | {x['p95_lat']:.2f} | {fmt_good(x['good_per_run'])} |")
+                f"{x['avg_lat']:.2f} | {x['p95_lat']:.2f} | {fmt_good(x['good_per_run'])} |{extra}")
 
     head = "| Version | Avg input tokens | Avg output tokens | Est. cost / 1,000 questions (₹) | Avg latency (s) | p95 latency (s) | Good answers (/15, mean of runs) |"
     sep = "|---|---|---|---|---|---|---|"
     if "baseline" in s and "+cache (= mine)" in s:
         b, m = s["baseline"], s["+cache (= mine)"]
-        L += ["## Baseline vs mine", "", f"{runs_note(s)}", "", head, sep,
-              row("baseline", "Baseline"), row("+cache (= mine)", "Mine"), "",
+        L += ["## Baseline vs mine", "", f"{runs_note(s)}",
+              "Good answers are scored two ways: by hand (run 1, `eval/score_by_hand.py`) and by the LLM judge (all 3 runs).", "",
+              head.replace("Good answers (/15, mean of runs) |", "Good answers, LLM judge (/15, mean of 3 runs) | Good answers, by hand (/15, run 1) |"),
+              sep + "---|", row("baseline", "Baseline", True), row("+cache (= mine)", "Mine", True), "",
               f"- Cost per 1,000 questions: ₹{b['cost_1000']:.2f} → ₹{m['cost_1000']:.2f} "
               f"(**{(1 - m['cost_1000'] / b['cost_1000']) * 100:.0f}% cheaper**).",
               f"- Avg input tokens: {b['avg_in']:.0f} → {m['avg_in']:.0f} "
@@ -123,14 +143,16 @@ def main() -> None:
               f"- Share of questions that needed an LLM call: {b['llm_share'] * 100:.0f}% → {m['llm_share'] * 100:.0f}%.",
               ""]
 
-    L += ["## Ablation (each row adds one change to the row above)", "", head, sep]
-    L += [row(c, c) for c in configs]
+    L += ["## Ablation (each row adds one change to the row above)", "",
+          "Runs = complete runs of all 15 questions used for that row (a run cut short by the free-tier daily token limit is left out, not averaged in).", "",
+          head.replace("| Version |", "| Version | Runs |"), sep + "---|"]
+    L += [row(c, LABELS.get(c, c)).replace(f"| {LABELS.get(c, c)} |", f"| {LABELS.get(c, c)} | {s[c]['runs']} |", 1) for c in configs]
     L += ["", "| Step | LLM calls (% of answers) | Answers by model | Cut off at max_tokens | Cache hits | Latency rows excluded (rate-limit retry) |",
           "|---|---|---|---|---|---|"]
     for c in configs:
         x = s[c]
         models = ", ".join(f"{k.split('/')[-1]}: {v}" for k, v in sorted(x["by_model"].items()))
-        L.append(f"| {c} | {x['llm_share'] * 100:.0f}% | {models} | {x['truncated']} | {x['cache_hits']} | {x['lat_excluded']} |")
+        L.append(f"| {LABELS.get(c, c)} | {x['llm_share'] * 100:.0f}% | {models} | {x['truncated']} | {x['cache_hits']} | {x['lat_excluded']} |")
     L.append("")
 
     # Per-question verdicts, baseline vs mine (first run), for transparency.
@@ -189,8 +211,9 @@ def main() -> None:
 
 
 def runs_note(s: dict) -> str:
-    runs = {x["runs"] for x in s.values()}
-    n = {x["n"] for x in s.values()}
+    main = [s["baseline"], s["+cache (= mine)"]]
+    runs = {x["runs"] for x in main}
+    n = {x["n"] for x in main}
     return (f"Each version answered the 15 questions {'/'.join(map(str, sorted(runs)))} times "
             f"({'/'.join(map(str, sorted(n)))} answers); token, cost and latency columns are means over all answers. "
             "Latency excludes answers whose API call hit a rate-limit retry (see ablation table).")
