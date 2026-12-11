@@ -242,7 +242,7 @@ Order-status, off-topic and unanswerable questions cost ₹0. Simple questions g
 ### Putting the chat online (ready, optional)
 
 The brief doesn't ask for hosting, but the code is ready for it, so the chat can also work on the live GitHub page (and on phones):
-- **Where it runs:** a free [Hugging Face Space](https://huggingface.co/spaces) builds the `Dockerfile` and runs `python demo.py` (store + chat + support tool + results). The Groq key is stored as a Space *secret*, never in git or the image.
+- **Where it runs:** a [Hugging Face Space](https://huggingface.co/spaces) builds the `Dockerfile` and runs `python demo.py` (store + chat + support tool + results). The Groq key is stored as a Space *secret*, never in git or the image. **Not deployed yet, on purpose:** Docker Spaces now need a paid PRO plan, and free hosts with 512 MB of memory can't fit the multilingual embedding model (it alone uses nearly all of it). So for this submission the chat runs locally with `python demo.py`.
 - **Abuse limits** (`config/deploy.yaml`, enforced in `brewbuddy/ratelimit.py`): 20 questions per visitor per hour, 60 per day, 600 for the whole site per day. That keeps a public demo inside Groq's free tier. Only listed origins (the GitHub page) may call the chat API from another site (CORS).
 - **How the page finds it:** `product_page/chat.js` first asks its own server; if there isn't one (GitHub Pages), it uses `api_base` from `product_page/config/chat.json`. Empty means "no online chat", and the page works as before.
 - **Deploy:** create a Docker Space, add the `GROQ_API_KEY` secret, run `huggingface-cli login` once, then `deploy/push_to_hf.sh <user>/<space>`.
