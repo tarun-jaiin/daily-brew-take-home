@@ -188,3 +188,18 @@ test("steep hours and bottle volume come from the product data", () => {
   assert.equal(bottleVolume("200 ml × 6 pack"), "200 ML");
   assert.equal(bottleVolume("6 pack"), "");
 });
+
+import { switcherItems, productHref } from "../logic.js";
+
+test("product switcher: only valid entries; links keep ?now=", () => {
+  const items = switcherItems({ products: [{ slug: "classic-cold-brew", label: "Classic" }, { slug: "Bad Slug", label: "X" },
+    { slug: "x", label: "" }, null] });
+  assert.deepEqual(items.map((i) => i.slug), ["classic-cold-brew"]);
+  assert.deepEqual(switcherItems(null), []);
+  assert.equal(productHref("?product=classic-cold-brew&now=2027-01-05", "hazelnut-cold-brew"), "?product=hazelnut-cold-brew&now=2027-01-05");
+  assert.equal(productHref("", "hazelnut-cold-brew"), "?product=hazelnut-cold-brew");
+  const index = JSON.parse(readFileSync(new URL("../config/products.json", import.meta.url)));
+  for (const { slug } of switcherItems(index)) {
+    assert.ok(readFileSync(new URL(`../products/${slug}.json`, import.meta.url)).length > 0, `${slug} listed but missing`);
+  }
+});

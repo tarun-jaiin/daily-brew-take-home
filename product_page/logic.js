@@ -235,3 +235,17 @@ export function bottleVolume(size) {
   const m = /(\d+\s*ml)\b/i.exec(size);
   return m ? m[1].replace(/\s+/g, " ").toUpperCase() : "";
 }
+
+/** Entries of config/products.json usable in the product switcher: a valid slug and a short label; others are dropped. */
+export function switcherItems(index) {
+  const list = isObject(index) && Array.isArray(index.products) ? index.products : [];
+  return list.filter((x) => isObject(x) && typeof x.slug === "string" && /^[a-z0-9-]+$/.test(x.slug)
+    && nonEmptyString(x.label) && x.label.length <= 16);
+}
+
+/** Link to another product that keeps the other query parameters (e.g. ?now= for demos). */
+export function productHref(search, slug) {
+  const q = new URLSearchParams(search);
+  q.set("product", slug);
+  return `?${q}`;
+}

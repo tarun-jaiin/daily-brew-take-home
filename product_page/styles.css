@@ -66,6 +66,15 @@ a { color: inherit; }
 .site-header { padding: 1rem 1.25rem .25rem; display: flex; justify-content: space-between; align-items: center; }
 .logo { font-size: 1.25rem; font-weight: 700; text-decoration: none; letter-spacing: -.02em; }
 .logo span { font-weight: 300; margin-left: .12rem; }
+.site-header { flex-wrap: wrap; gap: .6rem 1rem; }
+.site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; font-size: .9rem; min-height: 40px; }   /* space kept from the start: no jump when the menu arrives */
+.site-nav[hidden] { display: none; }
+.switcher { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, .08); border: 1px solid var(--line); }
+.switcher a { padding: .35rem .85rem; border-radius: 999px; text-decoration: none; color: var(--muted); font-weight: 600; min-height: 32px; display: inline-flex; align-items: center; }
+.switcher a[aria-current] { background: var(--ink); color: var(--studio); }
+.nav-link { text-decoration: none; font-weight: 600; color: var(--muted); }
+.nav-link:hover, .switcher a:hover { color: var(--ink); }
+.switcher a[aria-current]:hover { color: var(--studio); }
 .logo::after { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--glow); margin-left: 3px; vertical-align: super; }
 
 /* minmax(0, 1fr): grid items default to min-width:auto, so a wide child (the sideways review strip)

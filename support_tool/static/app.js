@@ -13,6 +13,9 @@ async function api(path, options) {
   return { ok: res.ok, data: await res.json() };
 }
 
+// Inside the one-site demo the tool is served under /support/: show the menu to the store and results.
+if (location.pathname.startsWith("/support/")) $("demo-nav").hidden = false;
+
 const fmt = (iso) => (iso ? iso.replace("T", " ").slice(0, 16) : "—");
 const inr = (n) => "₹" + Number(n).toLocaleString("en-IN");
 const badge = (text, cls) => el("span", text, `badge ${cls}`);
@@ -62,7 +65,7 @@ async function showCustomer(query) {
   const out = $("search-result");
   out.replaceChildren(el("p", "Searching…", "muted"));
   $("search-h").scrollIntoView({ behavior: "smooth", block: "start" });
-  const { ok, data } = await api(`/api/search?q=${encodeURIComponent(query)}`);
+  const { ok, data } = await api(`api/search?q=${encodeURIComponent(query)}`);
   out.replaceChildren();
   if (!ok) return out.append(el("p", data.error, "error"));
 
@@ -86,7 +89,7 @@ async function showCustomer(query) {
 }
 
 async function loadFlags() {
-  const { data } = await api("/api/flags");
+  const { data } = await api("api/flags");
   $("today").textContent = `today is ${data.today} (fixed demo date)`;
   $("stat-late").textContent = data.late_shipments.length;
   $("stat-repeat").textContent = data.multi_ticket_customers.length;
@@ -145,7 +148,7 @@ function ticketCard(t) {
   btn.addEventListener("click", async () => {
     if (!area.value.trim()) { status.textContent = "Reply is empty."; return; }
     btn.disabled = true;
-    const { ok, data } = await api(`/api/tickets/${encodeURIComponent(t.ticket_id)}/send`, {
+    const { ok, data } = await api(`api/tickets/${encodeURIComponent(t.ticket_id)}/send`, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reply: area.value }),
     });
     if (!ok) { status.textContent = data.error; btn.disabled = false; return; }
@@ -170,7 +173,7 @@ function renderTickets() {
 }
 
 async function loadTickets() {
-  const { data } = await api("/api/tickets");
+  const { data } = await api("api/tickets");
   tickets = data.tickets;
   $("stat-open").textContent = tickets.length;
   $("ticket-count").textContent = `(${tickets.length})`;

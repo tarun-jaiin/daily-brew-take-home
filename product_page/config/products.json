@@ -1,0 +1,6 @@
+{
+  "products": [
+    { "slug": "classic-cold-brew", "label": "Classic" },
+    { "slug": "hazelnut-cold-brew", "label": "Hazelnut" }
+  ]
+}

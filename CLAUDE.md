@@ -30,6 +30,9 @@ pip install -r requirements.txt
 cp .env.example .env              # GROQ_API_KEY (assistant), GEMINI_API_KEY (judge only)
 pytest                            # Python tests (router, retrieval, cache, support tool)
 
+# Everything on one website (store + chat + /support/ + /results/)
+python demo.py                                   # http://127.0.0.1:8765/
+
 # Part B
 python baseline.py                # naive version -> results_baseline.json
 python eval/run_eval.py           # all configs x 3 runs -> eval/answers.jsonl (resumable, paced)

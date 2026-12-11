@@ -7,8 +7,8 @@
 import { initChat } from "./chat.js";
 import { initBuyBar, initEffects } from "./effects.js";
 import {
-  activeOffer, averageRating, bottleVolume, discountPercent, formatINR,
-  parseNowOverride, parseSlug, ratingBreakdown, steepHours, todayIn, validateProduct,
+  activeOffer, averageRating, bottleVolume, discountPercent, formatINR, parseNowOverride, parseSlug,
+  productHref, ratingBreakdown, steepHours, switcherItems, todayIn, validateProduct,
 } from "./logic.js";
 
 // Used only if a product JSON has no "theme" (it's optional).
@@ -398,6 +398,32 @@ function renderBanner(offer) {
   banner.hidden = false;
 }
 
+/** Header menu: a switcher between the products in config/products.json, plus links to the support tool and the
+ *  results when the page is served by the one-site demo (demo.py). Like the banner, it can never break the page. */
+async function loadNav(slug) {
+  const nav = document.getElementById("site-nav");
+  try {
+    const items = switcherItems(await fetchJSON("config/products.json"));
+    if (items.length > 1) {
+      const group = el("div", { cls: "switcher", attrs: { role: "group", "aria-label": "Choose a product" } });
+      for (const it of items) {
+        const a = el("a", { text: it.label, attrs: { href: productHref(location.search, it.slug) } });
+        if (it.slug === slug) a.setAttribute("aria-current", "page");
+        group.append(a);
+      }
+      nav.append(group);
+    }
+  } catch (e) { console.warn("Product switcher hidden:", e.message); }
+  try {
+    const health = await (await fetch("/api/health", { cache: "no-store" })).json();
+    if (health.demo) {
+      nav.append(el("a", { cls: "nav-link", text: "Support tool", attrs: { href: "/support/" } }),
+        el("a", { cls: "nav-link", text: "Results", attrs: { href: "/results/" } }));
+    }
+  } catch { /* static hosting: no demo links */ }
+  nav.hidden = nav.childElementCount === 0;
+}
+
 /** The banner must never break the page: any problem just hides it. */
 async function loadBanner(slug) {
   try {
@@ -440,6 +466,7 @@ async function main() {
   initBuyBar(document.getElementById("hero-buy"), bar);
   initEffects(main, { theme, volume: bottleVolume(product.size) });
   loadBanner(slug);
+  loadNav(slug);
   initChat(product.name);              // only appears when brewbuddy/server.py is running
 }
 

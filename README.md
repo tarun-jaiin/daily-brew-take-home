@@ -64,7 +64,11 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt          # no PyTorch: embeddings run on ONNX via fastembed
 cp .env.example .env                      # then paste your GROQ_API_KEY (and GEMINI_API_KEY for the judge)
 
-pytest                                    # router, retrieval, cache, assistant (fake LLM), support tool. First run downloads the
+python demo.py                            # EVERYTHING ON ONE WEBSITE: http://127.0.0.1:8765/
+                                          #   store (Classic / Hazelnut switcher), "Ask Brew Buddy" chat,
+                                          #   /support/ (Part C tool), /results/ (Part B numbers)
+
+pytest                                    # router, retrieval, cache, assistant (fake LLM), support tool, demo site. First run downloads the
                                           # embedding model once into .cache/
 python baseline.py                        # naive version -> results_baseline.json
 
@@ -90,6 +94,26 @@ npm test                                  # in product_page/: validation, pricin
 node tests/check_mobile.mjs               # real 375px viewport check in headless Chrome (server must be running)
 node tests/scroll_perf.mjs                # frame times while scrolling the whole page (server must be running)
 ```
+
+### How to test everything (about 15 minutes)
+
+**Automatic checks** (no API key or network needed, except the first embedding-model download):
+
+| Command | What it proves |
+|---|---|
+| `pytest` | Brew Buddy's router, retrieval, cache and answers (with a fake LLM), the chat server, the support tool (search, late flags, replies, data generator) and the one-site demo. |
+| `cd product_page && npm test` | Product JSON validation, prices and discounts, offer dates in IST, the product switcher, and both 3D scene timelines. |
+| `node tests/check_mobile.mjs` (server running) | Real 375 px viewport: no sideways overflow, and the right offer banner per product and date. |
+| `node tests/scroll_perf.mjs` (server running) | Frame times while scrolling the whole page with the 3D running. |
+
+**By hand**, with `python demo.py` running, open http://127.0.0.1:8765/:
+1. **Store:** switch Classic ↔ Hazelnut in the top menu. The name, price, label colour on the 3D bottle and the banner change. Scroll through "The perfect pour" and "How it's made" slowly, then quickly.
+2. **Offer dates:** add `&now=2027-01-05` to a Hazelnut link (Buy 2 get 1 shows) and `&now=2027-01-01` (no banner).
+3. **Chat:** click "Ask Brew Buddy" and ask "how long does cold brew last after opening?", "mera order kahan hai?" and "is it safe in pregnancy?". Each reply shows its route, model, tokens, ₹ cost and time.
+4. **Support tool:** open "Support tool" in the menu, search `9876500011` or an order ID, check the late-shipment flags, edit a suggested reply and send it.
+5. **Results:** open "Results" in the menu: the cost formula and the baseline-vs-mine table.
+6. **Phone size and motion:** Chrome DevTools → device toolbar → 375 px wide (the server only listens on this computer, by design). Then turn on "Reduce motion" in the OS settings and reload: no movement, every step as text, still 3D pictures.
+7. **Failure cases:** `?product=nope` (clear "not found" message) and stopping the server mid-chat (friendly error, page keeps working).
 
 ---
 
