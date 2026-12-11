@@ -8,6 +8,7 @@ import time
 from brewbuddy import prompts
 from brewbuddy.cache import SemanticCache
 from brewbuddy.llm import call_llm
+from brewbuddy.markets import current_market
 from brewbuddy.retrieval import entry_by_id, get_index, load_config, retrieve
 from brewbuddy.router import choose_model, route
 
@@ -52,7 +53,8 @@ def answer(question: str, flags: dict | None = None) -> dict:
     # 1. Router: fixed replies that need no LLM.
     route_name = route(question) if flags["router"] else "kb"
     if route_name == "order_status":
-        return _result(question, prompts.ORDER_STATUS_REPLY, route_name, start, kb_ids=["kb-004"])
+        reply = prompts.order_status_reply(current_market()["delivery"]["summary"])
+        return _result(question, reply, route_name, start, kb_ids=["kb-004"])
     if route_name == "off_topic":
         return _result(question, prompts.OFF_TOPIC_REPLY, route_name, start)
 

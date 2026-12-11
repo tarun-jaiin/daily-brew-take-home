@@ -18,12 +18,18 @@ This is a health question. Answer in this order:
 Mention the doctor only in that last line. Do NOT say whether it is safe for them and do NOT suggest any amount, limit or number of bottles."""
 
 # Fixed replies. Facts in them come from the KB (ids noted) so they stay true.
-ORDER_STATUS_REPLY = (  # kb-004
+# {delivery} comes from the market config (config/markets/*.yaml, delivery.summary), matching kb-004 there.
+ORDER_STATUS_TEMPLATE = (  # kb-004
     "Sorry your order hasn't reached you yet, I understand how frustrating that is. "
-    "Orders ship in 1–2 business days and delivery takes 3–7 business days depending on your pin code. "
+    "{delivery} "
     "Please share your order number and I'll hand this over to our support team so they can check it right away. "
     "If you'd like to cancel or ask for a refund, tell them and they'll go through your options once they've checked the order."
 )
+
+
+def order_status_reply(delivery_summary: str) -> str:
+    """The fixed order-status reply with the market's delivery times."""
+    return ORDER_STATUS_TEMPLATE.format(delivery=delivery_summary)
 
 OFF_TOPIC_REPLY = (
     "Sorry, I can only help with Daily Brew coffee, brewing tips, offers and orders. "

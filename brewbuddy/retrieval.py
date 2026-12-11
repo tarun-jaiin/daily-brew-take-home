@@ -20,10 +20,11 @@ import numpy as np
 import yaml
 from rank_bm25 import BM25Okapi
 
+from brewbuddy.markets import apply_kb_overrides, current_market
+
 ROOT = Path(__file__).resolve().parent.parent
 KB_DIR = ROOT / "kb"
 CONFIG_PATH = ROOT / "config" / "brewbuddy.yaml"
-HINGLISH_PATH = ROOT / "config" / "hinglish.yaml"
 EMBED_CACHE_DIR = ROOT / ".cache" / "fastembed"
 
 STOPWORDS = {
@@ -48,12 +49,13 @@ def load_config() -> dict:
 
 
 def load_kb() -> list[KBEntry]:
-    """Load every kb/*.yaml file (each holds a one-item list)."""
+    """Load every kb/*.yaml file (each holds a one-item list), then apply the current market's KB overrides
+    (none for India, the default)."""
     entries = []
     for path in sorted(glob.glob(str(KB_DIR / "*.yaml"))):
         for item in yaml.safe_load(Path(path).read_text(encoding="utf-8")):
             entries.append(KBEntry(item["id"], item["topic"], item["text"]))
-    return entries
+    return apply_kb_overrides(entries, current_market()["kb"].get("overrides") or {})
 
 
 def tokenize(text: str) -> list[str]:
@@ -63,8 +65,9 @@ def tokenize(text: str) -> list[str]:
 
 @lru_cache(maxsize=1)
 def _hinglish_glossary() -> dict[str, str]:
-    """Romanized-Hindi word -> English words (config/hinglish.yaml)."""
-    return yaml.safe_load(HINGLISH_PATH.read_text(encoding="utf-8"))
+    """Romanized-Hindi word -> English words (config/hinglish.yaml); empty for markets without Hinglish."""
+    path = current_market().get("hinglish_glossary")
+    return yaml.safe_load((ROOT / path).read_text(encoding="utf-8")) if path else {}
 
 
 def expand_query(question: str) -> str:

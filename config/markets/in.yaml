@@ -8,6 +8,7 @@ timezone: Asia/Kolkata
 languages: [en, hi-Latn]        # English + Hinglish (romanized Hindi)
 hinglish_glossary: config/hinglish.yaml
 delivery:
+  summary: "Orders ship in 1–2 business days and delivery takes 3–7 business days depending on your pin code."   # used in the fixed order-status reply
   ship_days: "1–2 business days"
   delivery_days: "3–7 business days depending on pin code"
   free_shipping_above: 499

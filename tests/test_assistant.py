@@ -2,6 +2,7 @@
 import pytest
 
 from brewbuddy import assistant, prompts
+from brewbuddy.markets import current_market
 
 
 @pytest.fixture
@@ -21,7 +22,7 @@ def fake_llm(monkeypatch):
 
 def test_order_status_never_calls_llm(fake_llm):
     r = assistant.answer("Where is my order DB10234?")
-    assert r["route"] == "order_status" and r["answer"] == prompts.ORDER_STATUS_REPLY
+    assert r["route"] == "order_status" and r["answer"] == prompts.order_status_reply(current_market()["delivery"]["summary"])
     assert fake_llm == [] and r["input_tokens"] == 0
 
 
