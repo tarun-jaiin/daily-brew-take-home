@@ -86,10 +86,6 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(4.5rem, 
 /* ---------- intro keyframes: only "from" states, so with animations off everything is simply visible ---------- */
 @keyframes letter-up { from { translate: 0 .8em; opacity: 0; } }
 @keyframes fade-up { from { translate: 0 26px; opacity: 0; } }
-@keyframes arch-in { from { clip-path: inset(100% 0 0 0 round 999px 999px 28px 28px); } to { clip-path: inset(0 round 999px 999px 28px 28px); } }
-@keyframes photo-in { from { scale: 1.3; filter: blur(14px) saturate(.6); } }
-@keyframes drop-in { from { translate: 0 -90px; opacity: 0; } }
-@keyframes pop-in { from { scale: 0; opacity: 0; } }
 @keyframes fade-in { from { opacity: 0; } }
 
 /* ---------- hero: giant word far back, drink photo in an arch, our 3D bottle in front, ice + beans nearest ---------- */
@@ -102,42 +98,192 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(4.5rem, 
 }
 .hero-word span { display: inline-block; white-space: pre; animation: letter-up .9s var(--ease) both; animation-delay: calc(var(--intro) + var(--k) * 45ms); }
 
-.scene {
-  position: relative; z-index: 1; justify-self: center; width: min(100%, 380px); aspect-ratio: 4 / 5;
-  margin-top: calc(clamp(3.4rem, 20vw, 15rem) * .62); perspective: 1100px;
+/* ---------- the hero "film": a ~14 s product commercial on one clock (all timings are % of --clock) ----------
+   1. bottle floats in (0–30%)  2. it tilts and pours, the glass fills (30–66%)  3. pack shot (70–96%), loop.
+   Base styles = the pack shot, so with animations off (reduced motion) it's a complete still frame. */
+.film { --clock: 14s; --clock-delay: calc(var(--intro) + .4s); position: relative; z-index: 1; justify-self: center;
+  width: min(100%, 380px); margin-top: calc(clamp(3.4rem, 20vw, 15rem) * .58); perspective: 1200px; }
+.film-glow {
+  position: absolute; left: 50%; top: 42%; width: 120%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--glow) 42%, transparent), color-mix(in srgb, var(--glow) 10%, transparent) 60%, transparent);
+  animation: breathe 7s ease-in-out infinite alternate;
 }
-.layer { position: absolute; transition: transform .6s var(--ease); }
-.layer-far {                                   /* the photo: tilts with the pointer, moves slowest */
-  left: 30%; top: 0; width: 64%; height: 90%;
-  transform: translate3d(calc(var(--mx, 0) * -10px), calc(var(--my, 0) * -8px + var(--sy, 0) * .16px), 0)
-             rotateY(calc(var(--mx, 0) * 9deg)) rotateX(calc(var(--my, 0) * -6deg));
+@keyframes breathe { from { scale: .88; opacity: .75; } to { scale: 1.06; opacity: 1; } }
+.stage {
+  --bs: .95; position: relative; width: 100%; aspect-ratio: 4 / 5; container-type: size;
+  transform: rotateY(calc(var(--mx, 0) * 7deg)) rotateX(calc(var(--my, 0) * -5deg)); transition: transform .6s var(--ease);
 }
-.layer-far::before {                           /* offset outline behind the arch: a second plane of depth */
-  content: ""; position: absolute; inset: 0; translate: 14px 14px; border-radius: 999px 999px 28px 28px;
-  border: 1.5px solid color-mix(in srgb, var(--ink) 22%, transparent); animation: fade-in 1s var(--ease) both calc(var(--intro) + .9s);
+.film.paused *, .dust.paused * { animation-play-state: paused !important; }
+.film-clock, .rig, .stream, .splash, .drop-ice, .glass-wrap, .glass-full, .fill-line, .glass-fx, .ring-holder, .fcap, .fcap-bar::after {
+  animation-duration: var(--clock); animation-iteration-count: infinite; animation-fill-mode: both; animation-delay: var(--clock-delay);
 }
+
+/* the bottle rig pivots at the bottle's mouth (cap = 4.7% down its box), so a tilt pours from the right spot */
+.rig {
+  position: absolute; left: 0; top: 0; z-index: 4; width: calc(140px * var(--bs)); height: calc(300px * var(--bs)); transform-origin: 50% 4.7%;
+  translate: calc(80cqw - 50%) calc(30cqh - 4.7%); rotate: -4deg; scale: .72;              /* pack-shot pose */
+  animation-name: rig; animation-timing-function: cubic-bezier(.45, 0, .2, 1);
+}
+.bottle-pos .bottle3d { --scale: var(--bs); transform-origin: top left; }
+@keyframes rig {
+  0%   { translate: calc(50cqw - 50%) calc(16cqh - 4.7%); rotate: -10deg; scale: .9; opacity: 0; filter: blur(10px); }
+  5%   { translate: calc(50cqw - 50%) calc(11cqh - 4.7%); rotate: -10deg; scale: 1; opacity: 1; filter: blur(0); }
+  28%  { translate: calc(50cqw - 50%) calc(8cqh - 4.7%); rotate: -15deg; scale: 1.04; opacity: 1; filter: blur(0); }
+  37%, 62% { translate: calc(41cqw - 50%) calc(27cqh - 4.7%); rotate: -118deg; scale: .6; opacity: 1; filter: blur(0); }
+  72%, 93% { translate: calc(80cqw - 50%) calc(30cqh - 4.7%); rotate: -4deg; scale: .72; opacity: 1; filter: blur(0); }
+  99%, 100% { translate: calc(80cqw - 50%) calc(30cqh - 4.7%); rotate: -4deg; scale: .72; opacity: 0; filter: blur(10px); }
+}
+
+/* the pour: a liquid stream that grows down from the mouth, flows, then lets go from the top */
+.stream { position: absolute; z-index: 3; left: calc(41cqw - 4px); top: 28cqh; width: 8px; height: 21cqh; opacity: 0; animation-name: stream; animation-timing-function: linear; }
+.stream-core {
+  position: relative; display: block; width: 100%; height: 100%; border-radius: 4px; overflow: hidden;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--pour) 85%, #000), color-mix(in srgb, var(--pour) 45%, #d0843a) 45%, color-mix(in srgb, var(--pour) 85%, #000));
+  animation: wobble .26s ease-in-out infinite alternate;
+}
+.stream-core::after {                           /* light catching on the moving liquid */
+  content: ""; position: absolute; inset: 0 30% 0 22%; border-radius: 2px;
+  background: repeating-linear-gradient(180deg, transparent 0 12px, rgba(255, 214, 160, .55) 12px 17px, transparent 17px 30px);
+  background-size: 100% 30px; animation: flow .32s linear infinite;
+}
+@keyframes wobble { from { scale: .82 1; } to { scale: 1.12 1; } }
+@keyframes flow { to { background-position: 0 30px; } }
+@keyframes stream {
+  0%, 37.9% { opacity: 0; clip-path: inset(0 0 100% 0); }
+  38%       { opacity: 1; clip-path: inset(0 0 100% 0); }
+  41%, 61%  { opacity: 1; clip-path: inset(0 0 0 0); }
+  64.9%     { opacity: 1; clip-path: inset(100% 0 0 0); }
+  65%, 100% { opacity: 0; clip-path: inset(100% 0 0 0); }
+}
+.splash { position: absolute; z-index: 3; left: 41cqw; top: 48cqh; opacity: 0; animation-name: show-pour; }
+@keyframes show-pour { 0%, 40% { opacity: 0; } 41.5%, 62% { opacity: 1; } 64%, 100% { opacity: 0; } }
+.drop {
+  position: absolute; left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 50%;
+  background: color-mix(in srgb, var(--pour) 55%, #d89150); animation: splash .7s ease-out infinite calc(var(--k) * -.14s);
+}
+@keyframes splash { 0% { translate: 0 0; scale: .4; opacity: 0; } 20% { opacity: 1; } 55% { translate: var(--dx) -15px; scale: 1; } 100% { translate: calc(var(--dx) * 1.5) 5px; scale: .5; opacity: 0; } }
+
+/* ice cubes drop into the glass just before the pour */
+.ice-drop { position: absolute; z-index: 2; left: 41cqw; top: 44cqh; }
+.drop-ice { position: absolute; left: -13px; top: -13px; opacity: 0; animation-name: ice-fall; animation-timing-function: cubic-bezier(.5, 0, .9, .6);
+  animation-delay: calc(var(--clock-delay) + var(--k) * .22s); }
+@keyframes ice-fall {
+  0%, 31% { translate: var(--dx) -24cqh; rotate: 0deg; opacity: 0; }
+  32%     { opacity: 1; }
+  36.5%   { translate: var(--dx) 0; rotate: var(--r); opacity: 1; }
+  38%, 100% { translate: var(--dx) 3cqh; rotate: var(--r); opacity: 0; }
+}
+.drop-ice, .orbit-ice {
+  width: 26px; height: 26px; border-radius: 7px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, .95), rgba(214, 230, 238, .55) 60%, rgba(255, 255, 255, .8));
+  border: 1px solid rgba(120, 150, 165, .35); box-shadow: inset 0 0 8px rgba(255, 255, 255, .9), 0 8px 16px rgba(60, 80, 90, .14);
+}
+
+/* the glass (photo with its background removed): appears empty, fills while the pour runs, then shines */
+.glass-wrap {
+  position: absolute; z-index: 1; left: 41cqw; bottom: 5cqh; height: 52cqh; aspect-ratio: .8; translate: -50% 0;
+  animation-name: glass-in, glass-bob; animation-timing-function: var(--ease), ease-in-out;
+  animation-duration: var(--clock), 4.5s; animation-direction: normal, alternate;
+}
+@keyframes glass-in {
+  0%, 25%   { opacity: 0; translate: -50% 7cqh; filter: blur(8px); }
+  33%, 94%  { opacity: 1; translate: -50% 0; filter: blur(0); }
+  99%, 100% { opacity: 0; translate: -50% 0; filter: blur(8px); }
+}
+@keyframes glass-bob { to { margin-bottom: 9px; } }
+.glass { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+.glass-empty { filter: grayscale(1) brightness(1.9) contrast(.6); opacity: .2; }
+.glass-full { animation-name: fill; animation-timing-function: linear; }
+@keyframes fill { 0%, 40% { clip-path: inset(100% 0 0 0); } 64%, 100% { clip-path: inset(0 0 0 0); } }
+.fill-line {                                    /* the rising liquid surface */
+  position: absolute; left: 20%; right: 20%; top: 4%; height: 8px; margin-top: -4px; border-radius: 50%; opacity: 0;
+  background: radial-gradient(closest-side, rgba(255, 228, 186, .85), transparent); animation-name: fill-line; animation-timing-function: linear;
+}
+@keyframes fill-line { 0%, 40% { top: 100%; opacity: 0; } 41%, 62% { opacity: 1; } 64%, 100% { top: 4%; opacity: 0; } }
+.glass-shadow {
+  position: absolute; left: 8%; right: 8%; bottom: -3%; height: 9%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(40, 22, 10, .38), transparent); filter: blur(3px);
+}
+.glass-fx {                                     /* light sweep, bubbles, sparkles: masked to the glass outline */
+  position: absolute; inset: 0; pointer-events: none; animation-name: show-ready;
+  -webkit-mask: var(--cut) bottom / contain no-repeat; mask: var(--cut) bottom / contain no-repeat;
+}
+@keyframes show-ready { 0%, 64% { opacity: 0; } 70%, 94% { opacity: 1; } 99%, 100% { opacity: 0; } }
+.sheen {
+  position: absolute; inset: 0;
+  background: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, .6) 47%, rgba(255, 255, 255, .12) 53%, transparent 62%);
+  background-size: 300% 100%; animation: sheen 3.4s var(--ease) infinite;
+}
+@keyframes sheen { from { background-position: 120% 0; } to { background-position: -20% 0; } }
+.bubble {
+  position: absolute; left: var(--x); bottom: 10%; width: 4px; height: 4px; border-radius: 50%;
+  background: rgba(255, 238, 214, .75); animation: rise var(--t) linear infinite var(--o);
+}
+@keyframes rise { 0% { translate: 0 0; opacity: 0; } 15% { opacity: .9; } 100% { translate: 3px -30cqh; opacity: 0; } }
+.sparkle { position: absolute; left: var(--x); top: var(--y); width: 10px; height: 10px; animation: twinkle 2.6s ease-in-out infinite var(--o); }
+.sparkle::before, .sparkle::after { content: ""; position: absolute; left: 50%; top: 50%; width: 100%; height: 2px; margin: -1px 0 0 -50%; border-radius: 2px; background: #fff; }
+.sparkle::after { rotate: 90deg; }
+@keyframes twinkle { 0%, 100% { scale: 0; opacity: 0; } 50% { scale: 1; opacity: 1; rotate: 45deg; } }
+.glass-arch { position: absolute; inset: 0; }    /* fallback when a product has no cut-out */
+
+/* ice orbiting the full glass, really in 3D: a back ring (behind the glass) and a front ring (in front).
+   Each cube only shows on its own half (backface-visibility), so the glass sits between the two. */
+.ring-holder { position: absolute; inset: 0; perspective: 700px; pointer-events: none; animation-name: show-ready; }
+.ring-holder.front { z-index: 2; }
+.ring { position: absolute; left: 50%; top: 52%; transform-style: preserve-3d; animation: orbit 9s linear infinite; }
+@keyframes orbit { from { transform: rotateX(-12deg) rotateY(0deg); } to { transform: rotateX(-12deg) rotateY(360deg); } }
+.orbit-ice { position: absolute; left: -13px; top: -13px; backface-visibility: hidden; transform: rotateY(var(--a)) translateZ(24cqw); }
+.ring-holder.back .orbit-ice { transform: rotateY(var(--a)) translateZ(24cqw) rotateY(180deg); }
+
+/* captions, one per shot, each with a progress bar that fills during its shot */
+.film-caps { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; position: relative; z-index: 3; }
+.fcap { grid-area: 1 / 1; display: grid; justify-items: center; gap: .15rem; text-align: center; opacity: 0; }
+.fcap-c { opacity: 1; }
+.fcap-a { animation-name: cap-a; } .fcap-b { animation-name: cap-b; } .fcap-c { animation-name: cap-c; }
+@keyframes cap-a { 0%, 1% { opacity: 0; translate: 0 8px; } 5%, 28% { opacity: 1; translate: 0 0; } 32%, 100% { opacity: 0; translate: 0 -8px; } }
+@keyframes cap-b { 0%, 33% { opacity: 0; translate: 0 8px; } 37%, 63% { opacity: 1; translate: 0 0; } 67%, 100% { opacity: 0; translate: 0 -8px; } }
+@keyframes cap-c { 0%, 68% { opacity: 0; translate: 0 8px; } 72%, 93% { opacity: 1; translate: 0 0; } 97%, 100% { opacity: 0; translate: 0 -8px; } }
+.fcap-bar { position: relative; width: 112px; height: 2px; border-radius: 2px; background: var(--line); overflow: hidden; margin-bottom: .35rem; }
+.fcap-bar::after { content: ""; position: absolute; inset: 0; background: var(--ink); transform-origin: left; animation-timing-function: linear; }
+.fcap-a .fcap-bar::after { animation-name: bar-a; } .fcap-b .fcap-bar::after { animation-name: bar-b; } .fcap-c .fcap-bar::after { animation-name: bar-c; }
+@keyframes bar-a { 0%, 2% { scale: 0 1; } 30%, 100% { scale: 1 1; } }
+@keyframes bar-b { 0%, 34% { scale: 0 1; } 65%, 100% { scale: 1 1; } }
+@keyframes bar-c { 0%, 70% { scale: 0 1; } 96%, 100% { scale: 1 1; } }
+.fcap-num { font-size: .7rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--accent-ink); }
+.fcap-text { font-size: 1rem; font-weight: 600; letter-spacing: -.01em; }
+
+/* coffee beans drifting down through the whole hero; far ones are small and soft (depth of field) */
+.dust { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.dust-bean {
+  position: absolute; left: var(--x); top: -40px; width: calc(10px + var(--d) * 12px); aspect-ratio: .72; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #9a6236, #3b1f0f 72%); filter: blur(calc((1 - var(--d)) * 2.2px)); opacity: calc(.35 + var(--d) * .55);
+  animation: fall var(--t) linear infinite var(--o);
+}
+.dust-bean::after { content: ""; position: absolute; left: 50%; top: 14%; bottom: 14%; width: 1.5px; margin-left: -.75px; background: #1e0f07; border-radius: 2px; rotate: 10deg; }
+@keyframes fall { from { translate: 0 0; rotate: var(--r); } to { translate: 30px 1500px; rotate: calc(var(--r) + 300deg); } }
+
+/* cinematic finish: a slow warm light leak and fine film grain over the hero */
+.hero::before {
+  content: ""; position: absolute; z-index: 0; inset: -20% -40%; pointer-events: none;
+  background: radial-gradient(40% 30% at 30% 30%, color-mix(in srgb, var(--glow) 22%, transparent), transparent 70%);
+  animation: leak 16s ease-in-out infinite alternate;
+}
+@keyframes leak { from { translate: -12% -4%; } to { translate: 18% 10%; } }
+.hero::after {
+  content: ""; position: absolute; z-index: 5; inset: -50%; pointer-events: none; opacity: .07; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain .9s steps(5) infinite;
+}
+@keyframes grain { 0% { translate: 0 0; } 20% { translate: -4% 3%; } 40% { translate: 3% -5%; } 60% { translate: -6% -2%; } 80% { translate: 5% 4%; } 100% { translate: 0 0; } }
+
+/* bento + closing band photos */
 .arch {
   position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 999px 999px 28px 28px; background: var(--accent-soft);
-  box-shadow: 0 30px 60px -20px rgba(29, 21, 16, .35); animation: arch-in 1.1s var(--ease) both calc(var(--intro) + .15s);
+  box-shadow: 0 30px 60px -20px rgba(29, 21, 16, .35);
 }
 .arch::after { content: ""; position: absolute; inset: 9px; border-radius: inherit; border: 1px solid rgba(255, 255, 255, .55); pointer-events: none; }
-.arch img {
-  width: 100%; height: 100%; object-fit: cover;
-  transform: translate3d(calc(var(--mx, 0) * -14px), calc(var(--my, 0) * -10px), 0) scale(1.14);   /* moves against the frame: a window effect */
-  transition: transform .6s var(--ease); animation: photo-in 1.5s var(--ease) both calc(var(--intro) + .15s);
-}
+.arch img { width: 100%; height: 100%; object-fit: cover; }
 .arch-empty { background: radial-gradient(circle at 50% 30%, var(--accent-soft), color-mix(in srgb, var(--accent) 55%, #fff)); }
-.layer-mid {                                   /* our bottle, in front of the photo */
-  --scale: .8; left: 0; bottom: 0; width: calc(140px * var(--scale)); height: calc(300px * var(--scale));
-  transform: translate3d(calc(var(--mx, 0) * 16px), calc(var(--my, 0) * 10px - var(--sy, 0) * .12px), 0);
-  animation: drop-in 1s var(--pop) both calc(var(--intro) + .55s);
-}
-.layer-mid .bottle3d { transform-origin: top left; }
-.hero-glow {
-  position: absolute; left: 50%; top: 55%; width: 300px; height: 300px; margin: -150px 0 0 -150px; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--glow) 50%, transparent), color-mix(in srgb, var(--glow) 12%, transparent) 60%, transparent);
-  filter: blur(6px);
-}
 .hero-copy { position: relative; z-index: 2; text-align: center; max-width: 34rem; justify-self: center; }
 .hero-copy .eyebrow::before { content: "✦"; color: var(--glow); margin-right: .45em; letter-spacing: 0; }
 .hero-copy h1 { margin-bottom: .35rem; }
@@ -166,25 +312,6 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(4.5rem, 
 }
 .buy:hover { transform: translateY(-2px); box-shadow: 0 16px 32px rgba(29, 21, 16, .28); }
 .buy:active { transform: translateY(0); }
-
-/* ice + beans: the nearest layer. Depth (--d) scales how far each moves with pointer and scroll. */
-.props { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
-.prop {
-  position: absolute; left: var(--x); top: var(--y);
-  transform: translate3d(calc(var(--mx, 0) * var(--d) * 26px), calc(var(--sy, 0) * var(--d) * -0.35px + var(--my, 0) * var(--d) * 16px), 0)
-             rotate(var(--r)) scale(var(--s));
-  transition: transform .5s var(--ease);
-  animation: pop-in .7s var(--pop) both calc(var(--intro) + .85s + var(--k) * 70ms),
-             bob 7s ease-in-out calc(var(--d) * -3s) infinite alternate;
-}
-.ice {
-  width: 34px; height: 34px; border-radius: 9px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, .95), rgba(214, 230, 238, .55) 60%, rgba(255, 255, 255, .8));
-  border: 1px solid rgba(120, 150, 165, .35); box-shadow: inset 0 0 8px rgba(255, 255, 255, .9), 0 8px 16px rgba(60, 80, 90, .14);
-}
-.bean { width: 18px; height: 25px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #9a6236, #3b1f0f 72%); box-shadow: 0 5px 10px rgba(59, 31, 15, .3); }
-.bean::after { content: ""; position: absolute; left: 50%; top: 14%; bottom: 14%; width: 2px; margin-left: -1px; background: #1e0f07; border-radius: 2px; transform: rotate(10deg); }
-@keyframes bob { to { margin-top: -10px; } }   /* margin (not transform) so it composes with parallax */
 
 /* Touch screens have no hover: the whole scene sways slowly instead, each layer by its own depth.
    Registering --mx/--my as numbers lets CSS animate them (unregistered custom properties can't be tweened). */
@@ -217,7 +344,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(4.5rem, 
   background-color: var(--liquid);
   background: linear-gradient(to bottom, rgba(70, 45, 30, .16) 0 5%, var(--liq) 5%);
 }
-.band { position: absolute; left: 0; right: 0; top: 36%; }
+.band { position: absolute; left: 0; right: 0; top: 24%; }
 .gloss {
   position: absolute; left: 0; transform: translateZ(80px); pointer-events: none; border-radius: 10px 10px 16px 16px;
   background: linear-gradient(90deg, rgba(0, 0, 0, .5) 0%, rgba(0, 0, 0, 0) 14%, rgba(255, 244, 228, .38) 22%,
@@ -377,9 +504,9 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(4.5rem, 
     padding: 1rem 5vw 2rem; min-height: min(92svh, 880px);
   }
   .hero-word { font-size: clamp(6rem, 17vw, 16rem); top: .5rem; }
-  .scene { grid-column: 2; grid-row: 1; width: min(100%, 500px); align-self: start; margin-top: calc(clamp(6rem, 17vw, 16rem) * .55); }
-  .layer-mid { --scale: 1.2; left: -6%; }
-  .hero-glow { width: 460px; height: 460px; margin: -230px 0 0 -230px; }
+  .film { grid-column: 2; grid-row: 1; width: min(100%, 440px, 62svh); align-self: start; margin-top: calc(clamp(6rem, 17vw, 16rem) * .45); }
+  .stage { --bs: 1.3; }
+  .fcap-text { font-size: 1.1rem; }
   .hero-copy { grid-column: 1; grid-row: 1; align-self: end; text-align: left; justify-self: start; padding-bottom: 2rem; }
   .tagline { margin-inline: 0; }
   .hero-side { grid-column: 3; grid-row: 1; align-self: end; padding-bottom: 2rem; }
@@ -406,6 +533,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(4.5rem, 
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 .reduce-motion .bottle-spin { animation: none; transform: rotateY(-25deg); }
+.reduce-motion .glass-fx, .reduce-motion .ring-holder, .reduce-motion .dust { display: none; }   /* sparkle/orbit effects only make sense in motion */
 .reduce-motion .review-strip { overflow-x: auto; -webkit-mask-image: none; mask-image: none; padding-inline: 1.25rem; }
 .reduce-motion .reviews.echo, .reduce-motion .reviews li[aria-hidden] { display: none; }
 

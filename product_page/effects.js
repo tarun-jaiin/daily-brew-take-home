@@ -109,5 +109,5 @@ export function initEffects(root) {
   initCurtain();
   initTilt(root.querySelectorAll(".tilt"));
   initReveal(root.querySelectorAll(".reveal"));
-  initPauseOffscreen(root.querySelectorAll(".bottle3d, .marquee, .review-strip"));
+  initPauseOffscreen(root.querySelectorAll(".bottle3d, .film, .dust, .marquee, .review-strip"));
 }

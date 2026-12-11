@@ -95,6 +95,7 @@ test("optional theme/photo: absent is fine, invalid is reported", () => {
   const bad = (ph) => validateProduct({ ...p, photo: { ...photo, ...ph } }).some((e) => e.startsWith('Field "photo" has an invalid value'));
   assert.ok(bad({ src: "https://example.com/x.webp" }), "no hot-linked images");
   assert.ok(bad({ src: "images/../../secret.webp" }), "no path tricks");
+  assert.ok(bad({ cutout: "https://example.com/glass.png" }), "cutout must be local too");
   assert.ok(bad({ alt: " " }), "alt text required");
   assert.ok(bad({ credit: "" }), "credit required for third-party photos");
   assert.ok(bad({ credit_url: "javascript:alert(1)" }), "credit link must be https");
@@ -105,7 +106,9 @@ test("every product photo exists and is credited", () => {
   for (const f of readdirSync(new URL("../products/", import.meta.url))) {
     const p = load(`products/${f}`);
     if (!p.photo) continue;
-    assert.ok(readFileSync(new URL(`../${p.photo.src}`, import.meta.url)).length > 1000, `${f}: ${p.photo.src} missing`);
+    for (const src of [p.photo.src, p.photo.cutout].filter(Boolean)) {
+      assert.ok(readFileSync(new URL(`../${src}`, import.meta.url)).length > 1000, `${f}: ${src} missing`);
+    }
   }
 });
 

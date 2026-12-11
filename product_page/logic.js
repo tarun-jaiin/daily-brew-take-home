@@ -29,7 +29,7 @@ const EXPECTED = {
   reviews: 'at least 1 item with "name", "rating" (whole number 1-5), "date" (YYYY-MM-DD) and "text"',
   theme: 'hex colours (#rrggbb) for "accent", "label", "label_ink", "liquid", "label_text" (max 12 characters) and optional "hero_word" (max 12)',
   highlights: '1-3 items, each with "value" (max 8 characters) and "label" (max 24)',
-  photo: 'an object with "src" (an image in images/, .webp/.jpg/.png), non-empty "alt", "credit" and "credit_url" (https link)',
+  photo: 'an object with "src" and optional "cutout" (images in images/, .webp/.jpg/.png), non-empty "alt", "credit" and "credit_url" (https link)',
 };
 
 /** Optional fields: may be absent, but must be valid if present. */
@@ -43,11 +43,13 @@ const OPTIONAL_SCHEMA = {
     && nonEmptyString(h.label) && h.label.length <= 24, 1) && v.length <= 3,
   // The served-drink photo behind the 3D bottle. Local file only (no hot-linking), and a credit is
   // required because the photos are third-party (Unsplash License).
-  photo: (v) => isObject(v) && typeof v.src === "string" && /^images\/[a-z0-9-]+\.(webp|jpg|png)$/.test(v.src)
+  // "cutout" (optional) is the same drink with its background removed, used for the animated hero.
+  photo: (v) => isObject(v) && isLocalImage(v.src) && (v.cutout === undefined || isLocalImage(v.cutout))
     && nonEmptyString(v.alt) && nonEmptyString(v.credit)
     && typeof v.credit_url === "string" && v.credit_url.startsWith("https://"),
 };
 
+function isLocalImage(v) { return typeof v === "string" && /^images\/[a-z0-9-]+\.(webp|jpg|png)$/.test(v); }
 function isHexColor(v) { return typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v); }
 function nonEmptyString(v) { return typeof v === "string" && v.trim() !== ""; }
 function positiveNumber(v) { return typeof v === "number" && Number.isFinite(v) && v > 0; }

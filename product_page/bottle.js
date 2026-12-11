@@ -42,17 +42,18 @@ function shoulder(parent) {
   }
 }
 
-/** One label stripe for the full circumference (two label panels), as an SVG data URL. */
+/** One label stripe for the full circumference (two label panels), as an SVG data URL.
+ *  Bold sans-serif type, big and high-contrast, so it reads from across the room (and in motion). */
 function labelSVG(theme, text, width, height) {
   const t = xmlEscape(text);
+  const size = Math.min(24, Math.floor(190 / Math.max(6, text.length)));   // long names get smaller type
   const panel = (x) => `
-    <text x="${x}" y="${height * 0.3}" font-family="Georgia,serif" font-size="9" letter-spacing="3" fill="${theme.label_ink}" text-anchor="middle" opacity=".8">DAILY BREW</text>
-    <text x="${x}" y="${height * 0.6}" font-family="Georgia,serif" font-size="19" font-weight="700" letter-spacing="1.5" fill="${theme.label_ink}" text-anchor="middle">${t}</text>
-    <circle cx="${x}" cy="${height * 0.8}" r="2.2" fill="${theme.accent}"/>
-    <line x1="${x - 34}" x2="${x + 34}" y1="${height * 0.4}" y2="${height * 0.4}" stroke="${theme.accent}" stroke-width="1.2"/>`;
+    <text x="${x}" y="${height * 0.22}" font-family="Helvetica Neue,Arial,sans-serif" font-size="7.5" font-weight="700" letter-spacing="2.6" fill="${theme.label_ink}" text-anchor="middle" opacity=".75">DAILY BREW</text>
+    <text x="${x}" y="${height * 0.56}" font-family="Helvetica Neue,Arial,sans-serif" font-size="${size}" font-weight="800" letter-spacing="-.5" fill="${theme.label_ink}" text-anchor="middle">${t}</text>
+    <text x="${x}" y="${height * 0.76}" font-family="Helvetica Neue,Arial,sans-serif" font-size="6.5" font-weight="600" letter-spacing="2.2" fill="${theme.accent}" text-anchor="middle">COLD BREW COFFEE</text>
+    <rect x="${x - 9}" y="${height * 0.86}" width="18" height="1.6" fill="${theme.accent}"/>`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
     <rect width="100%" height="100%" fill="${theme.label}"/>
-    <rect y="2" width="100%" height="1.5" fill="${theme.accent}"/><rect y="${height - 3.5}" width="100%" height="1.5" fill="${theme.accent}"/>
     ${panel(width * 0.25)}${panel(width * 0.75)}</svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
@@ -82,7 +83,7 @@ export function buildBottle(theme, labelText) {
   shoulder(spin);
 
   const w = faceWidth(BODY.r);
-  const bandH = 64;
+  const bandH = 96;                                   // tall label, like a modern cold brew bottle
   const label = labelSVG(theme, labelText, Math.round(w * N), bandH);
   for (let i = 0; i < N; i++) {
     const f = face("body", i, BODY.r, w, BODY.h, BODY.y);
