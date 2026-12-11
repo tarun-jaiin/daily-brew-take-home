@@ -41,25 +41,26 @@ a { color: inherit; }
 .eyebrow { font-size: .76rem; letter-spacing: .2em; text-transform: uppercase; color: var(--accent-ink); margin-bottom: .6rem; font-weight: 650; }
 .loading { padding: 40vh 0; text-align: center; color: var(--muted); font-size: 1.2rem; }
 
-/* ---------- offer banner: dark strip so it reads as "news" on the light page ---------- */
+/* ---------- offer banner: bright accent strip so it can't be missed above the dark studio header ---------- */
 .offer-banner {
   position: relative; overflow: hidden; display: flex; flex-wrap: wrap; gap: .5rem .9rem; align-items: center; justify-content: center;
-  padding: .6rem 1rem; text-align: center; font-size: .9rem; color: #fff; background: var(--ink);
+  padding: .7rem 1rem; text-align: center; font-size: .92rem; color: #1d1510;
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #fff), var(--accent));
 }
 .offer-banner::after {                       /* slow shimmer sweep */
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .12) 50%, transparent 70%);
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .35) 50%, transparent 70%);
   transform: translateX(-100%); animation: shimmer 5s var(--ease) infinite 1s;
 }
 @keyframes shimmer { 60%, 100% { transform: translateX(100%); } }
 .offer-banner[hidden] { display: none; }   /* "display: flex" above would otherwise override the hidden attribute */
 .offer-banner p { margin: 0; }
-.offer-msg strong { color: #fff; }
-.offer-detail { color: rgba(255, 255, 255, .78); }
+.offer-msg strong { color: #1d1510; }
+.offer-detail { color: rgba(29, 21, 16, .82); }
 .offer-code {
   position: relative; z-index: 1; display: inline-flex; gap: .5rem; align-items: center; cursor: pointer;
-  font: 700 .85rem ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .12em; color: var(--ink);
-  background: var(--accent); border: 0; border-radius: 999px; padding: .3rem .8rem; min-height: 34px;
+  font: 700 .85rem ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .12em; color: var(--accent);
+  background: #1d1510; border: 0; border-radius: 999px; padding: .3rem .8rem; min-height: 34px;
 }
 .copy-hint { font: 650 .72rem var(--sans); letter-spacing: .02em; opacity: .8; }
 

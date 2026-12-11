@@ -32,6 +32,16 @@ Every number comes from real, saved test runs. Nothing is estimated. If a number
 
 **Live product page (no install):** https://tarun-jaiin.github.io/daily-brew-take-home/. Switch Classic / Hazelnut in the top menu and scroll through the 3D scenes. The chat, support tool and results page need the small Python server below, so they only appear when you run it yourself.
 
+### What it looks like (screenshots)
+
+| | |
+|---|---|
+| **Product page (desktop).** Hazelnut, with the "Buy 2 get 1" offer banner on top. Everything on the page comes from one JSON file.<br><img src="docs/screenshots/store-desktop.webp" alt="Hazelnut product page on desktop with offer banner" width="420"> | **Product page (phone, 375 px).** Classic, with the BREW15 offer banner and its copy button.<br><img src="docs/screenshots/store-mobile.webp" alt="Classic product page on a phone" width="200"> |
+| **"The perfect pour" (3D).** As you scroll, the bottle opens and pours over ice, step by step.<br><img src="docs/screenshots/pour-3d.webp" alt="3D pour scene" width="420"> | **"How it's made" (3D).** Beans steep in cold water, then the brew is filtered into the bottle.<br><img src="docs/screenshots/how-its-made.webp" alt="3D how it's made scene" width="420"> |
+| **Brew Buddy chat (Part B).** Each reply shows its route, model, tokens, ₹ cost and time. "Where is my order?" costs ₹0 (no AI call); Hinglish gets a Hinglish answer.<br><img src="docs/screenshots/chat.webp" alt="Brew Buddy chat with costs" width="420"> | **Support tool (Part C).** Search by phone, order ID or AWB; open tickets come with a suggested reply to edit and send.<br><img src="docs/screenshots/support-tool.webp" alt="Where is my order support tool" width="420"> |
+| **Results page.** The measured table: baseline vs mine, and what each change saved.<br><img src="docs/screenshots/results.webp" alt="Results table" width="420"> | |
+
+
 **See it yourself (about 5 minutes)**
 1. Install Python 3.11+ and get a free key from [Groq](https://console.groq.com) (only the chat needs it).
 2. In a terminal, in this folder:
