@@ -1,11 +1,12 @@
 // Renders a product page from products/<slug>.json and the offer banner from config/offers.json.
 // All product text is inserted with textContent (never innerHTML), so JSON content can't inject HTML.
-// Layout: a looping 6.5 s "pour film" hero (the 3D bottle pours into the served glass), then
+// Layout: a calm 3D pack-shot hero, a scroll-driven 3D "perfect pour" scene (scene.js), then
 // a facts strip, bento benefits, ingredients, serving steps, reviews, FAQs and a closing buy band.
 // Motion lives in effects.js and styles.css, the 3D bottle in bottle.js; without them the page is still complete.
 import { buildBottle } from "./bottle.js";
 import { initChat } from "./chat.js";
 import { initBuyBar, initEffects } from "./effects.js";
+import { buildPourScene } from "./scene.js";
 import {
   activeOffer, averageRating, discountPercent, formatINR,
   parseNowOverride, parseSlug, ratingBreakdown, todayIn, validateProduct,
@@ -102,9 +103,7 @@ function archPhoto(p, cls = "arch") {
   return frame;
 }
 
-/** The served glass, background removed. Two copies of the same cut-out: a clear "empty" one, and the
- *  full-colour one revealed from the bottom up during the pour, so the glass visibly fills. One light sweep,
- *  masked to the glass outline, crosses it once it's full. */
+/** The served glass (photo, background removed) with one slow light sweep masked to its outline. */
 function glass(p) {
   const wrap = el("div", { cls: "glass-wrap" });
   if (!p.photo?.cutout) {                 // no cut-out: show the framed photo instead (still a complete page)
@@ -113,31 +112,54 @@ function glass(p) {
     return wrap;
   }
   wrap.style.setProperty("--cut", `url("${p.photo.cutout}")`);     // validated local path (logic.js)
-  const img = (cls) => el("img", { cls, attrs: { src: p.photo.cutout, alt: "", width: "873", height: "1062", decoding: "async" } });
   const fx = el("div", { cls: "glass-fx" });
   fx.append(el("span", { cls: "sheen" }));
-  wrap.append(el("span", { cls: "glass glass-empty" }), img("glass glass-full"), el("span", { cls: "fill-line" }), fx);
+  wrap.append(el("img", { cls: "glass", attrs: { src: p.photo.cutout, alt: "", width: "873", height: "1062", decoding: "async", fetchpriority: "high" } }), fx);
   return wrap;
 }
 
-/** The hero "film": a ~6.5 s loop like a drinks commercial. The bottle stands beside an empty glass, lifts
- *  and tips in one move, pours, the glass fills, the bottle is set back down and light crosses the full glass.
- *  Everything runs on one CSS clock (styles.css); this only builds the pieces. */
-function film(p, theme) {
+/** Hero pack shot: our 3D bottle beside the served glass. Calm on purpose (a slow turn, a light sweep);
+ *  the pour itself happens in the scroll scene below. Each layer moves at its own depth on scroll. */
+function packShot(p, theme) {
   const f = el("div", { cls: "film", attrs: { role: "img",
-    "aria-label": p.photo ? `${p.image.alt}, pouring into a glass: ${p.photo.alt}` : p.image.alt } });
-  f.style.setProperty("--pour", theme.liquid);
+    "aria-label": p.photo ? `${p.image.alt}, beside a glass: ${p.photo.alt}` : p.image.alt } });
   f.append(el("div", { cls: "film-glow", attrs: { "aria-hidden": "true" } }));
   const stage = el("div", { cls: "stage", attrs: { "aria-hidden": "true" } });
-  const rig = el("div", { cls: "rig" });                  // pivots at the bottle's mouth, so tipping pours from the right spot
+  const rig = el("div", { cls: "rig" });
   const bp = el("div", { cls: "bottle-pos" });
   bp.append(buildBottle(theme, theme.label_text));
   rig.append(bp);
-  const stream = el("div", { cls: "stream" });
-  stream.append(el("span", { cls: "stream-core" }));
-  stage.append(el("span", { cls: "floor" }), glass(p), stream, rig);
+  stage.append(el("span", { cls: "floor" }), glass(p), rig);
   f.append(stage);
   return f;
+}
+
+/** "The perfect pour": a pinned section whose 3D scene (scene.js) plays as you scroll through it.
+ *  Captions come from the product's own serving steps. Returns null when the product has too few steps. */
+function renderPour(p, theme) {
+  if (p.how_to_serve.length < 3) return null;
+  const s = el("section", { cls: "pour", attrs: { "aria-labelledby": "pour-title" } });
+  const pin = el("div", { cls: "pour-pin" });
+  pin.append(el("p", { cls: "pour-word", text: "Pour", attrs: { "aria-hidden": "true" } }));
+  const copy = el("div", { cls: "pour-copy" });
+  copy.append(el("p", { cls: "eyebrow", text: "The perfect pour" }), el("h2", { text: "Ice. Brew. Milk.", attrs: { id: "pour-title" } }));
+  const steps = [["Ice", "Fill a glass with ice."], ["Cold brew", p.how_to_serve[1]], ["Cold milk", p.how_to_serve[2]],
+    ["Enjoy", p.tagline.split(/(?<=\.)\s/)[0]]];
+  const ol = el("ol", { cls: "pour-steps" });
+  steps.forEach(([title, text], i) => {
+    const li = el("li", { cls: "pour-step" });
+    li.append(el("span", { cls: "pour-num", text: String(i + 1).padStart(2, "0"), attrs: { "aria-hidden": "true" } }),
+      el("strong", { text: title }), el("p", { text }));
+    ol.append(li);
+  });
+  const bar = el("div", { cls: "pour-progress", attrs: { "aria-hidden": "true" } });
+  bar.append(el("span"));
+  copy.append(ol, bar);
+  const { stage, render } = buildPourScene(theme);
+  pin.append(copy, stage);
+  s.append(pin);
+  s.pourRender = render;
+  return s;
 }
 
 function renderHero(p, theme) {
@@ -168,7 +190,7 @@ function renderHero(p, theme) {
     el("button", { cls: "buy", text: "Add to cart", attrs: { type: "button", id: "hero-buy" } }));
   side.append(buy);
 
-  hero.append(film(p, theme), copy, side);
+  hero.append(packShot(p, theme), copy, side);
   return hero;
 }
 
@@ -188,7 +210,7 @@ function renderMarquee(p) {
 
 /** Bento grid: drink photo tile, one tile per benefit, and a rating tile. */
 function renderBento(p) {
-  const s = section("benefits-title", "Why you'll love it", "Made slow. Tastes effortless.");
+  const s = section("benefits-title", "Why you'll love it", "Made slow. Tastes effortless.", "bento-block");
   const grid = el("ul", { cls: "bento" });
 
   const photo = el("li", { cls: "tile tile-photo reveal" });
@@ -401,8 +423,8 @@ async function main() {
   applyTheme(theme);
   document.title = `${product.name} (${product.size}) · Daily Brew`;
   const main = document.getElementById("main");
-  const sections = [renderHero(product, theme), renderMarquee(product), renderBento(product),
-    renderIngredients(product), renderServe(product), renderReviews(product), renderFaqs(product), renderCta(product)];
+  const sections = [renderHero(product, theme), renderMarquee(product), renderPour(product, theme), renderBento(product),
+    renderIngredients(product), renderServe(product), renderReviews(product), renderFaqs(product), renderCta(product)].filter(Boolean);
   const bar = renderBuyBar(product);
   main.replaceChildren(...sections);
   document.body.append(bar);

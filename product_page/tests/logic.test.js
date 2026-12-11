@@ -145,3 +145,21 @@ test("chat answers are shown as plain text, with a cost line", async () => {
   assert.equal(chatMeta({ route: "order_status", model: null, input_tokens: 0, output_tokens: 0,
     cost_inr: 0, latency_s: 0, cache_hit: false }), "order status · no LLM call · ₹0.0000 · 0.0 s");
 });
+
+import { pourScene, POUR_ICE } from "../logic.js";
+
+test("pour scene: ice is in before the pour, the glass only fills, ends 1:1 coffee and milk", () => {
+  const at = (t) => pourScene(t);
+  assert.deepEqual(at(0).ice, Array(POUR_ICE).fill(0));
+  assert.ok(at(0.25).ice.every((v) => v === 1), "all ice settled before the bottle tips");
+  assert.equal(at(0.25).fill, 0);
+  let prev = -1;
+  for (let t = 0; t <= 1.0001; t += 0.01) { const f = at(t).fill; assert.ok(f >= prev - 1e-9); prev = f; }
+  assert.ok(Math.abs(at(1).fill - 0.94) < 1e-9);
+  assert.equal(at(0.6).milk, 0);              // coffee first, then milk
+  assert.equal(at(1).tip, 0);                 // bottle stands back up
+  assert.equal(at(0.45).coffeeStream, true);
+  assert.equal(at(0.45).milkStream, false);
+  assert.deepEqual([0, 0.3, 0.7, 0.95].map((t) => at(t).step), [0, 1, 2, 3]);
+  assert.deepEqual(at(-5), at(0));            // out-of-range scroll is clamped
+});

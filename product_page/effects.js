@@ -5,6 +5,8 @@
 //   (GPU-friendly, no layout). One requestAnimationFrame per frame at most.
 // - Everything is skipped when the visitor prefers reduced motion: the page is still complete.
 // - The page works without this file; it only adds motion.
+import { pourScene } from "./logic.js";
+
 export const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const finePointer = window.matchMedia("(pointer: fine)").matches;
 
@@ -82,6 +84,50 @@ function initScrollParallax(sections) {
   window.addEventListener("resize", update, { passive: true });
 }
 
+/** "The perfect pour": scroll position through the pinned section -> progress 0..1 -> scene.render().
+ *  The scene follows the scroll with a little inertia (exponential smoothing, frame-rate independent), so it
+ *  glides instead of stepping with each wheel notch, without taking over the page's own native scrolling.
+ *  The loop only runs while the section is near the screen and stops as soon as it has caught up. */
+function initPour(section) {
+  const render = section.pourRender;
+  const steps = [...section.querySelectorAll(".pour-step")];
+  const bar = section.querySelector(".pour-progress span");
+  const word = section.querySelector(".pour-word");
+  let target = 0, current = 0, running = false, near = false, lastStep = -1, lastTime = 0;
+  const measure = () => {
+    const r = section.getBoundingClientRect();
+    const travel = r.height - window.innerHeight;
+    target = travel > 0 ? Math.min(1, Math.max(0, -r.top / travel)) : 1;
+  };
+  const draw = (t) => {
+    render(t);
+    const step = pourScene(t).step;
+    if (step !== lastStep) { steps.forEach((li, i) => li.classList.toggle("on", i === step)); lastStep = step; }
+    bar.style.transform = `scaleX(${t.toFixed(4)})`;
+    word.style.transform = `translate3d(${((0.5 - t) * 34).toFixed(2)}vw,0,0)`;   // far layer drifts across
+  };
+  const tick = (now) => {
+    const dt = Math.min(64, now - (lastTime || now));
+    lastTime = now;
+    current += (target - current) * (1 - Math.pow(0.86, dt / 16.7));
+    if (Math.abs(target - current) < 0.0004) current = target;
+    draw(current);
+    if (current !== target) requestAnimationFrame(tick);
+    else { running = false; lastTime = 0; }
+  };
+  const wake = () => {
+    if (!near) return;
+    measure();
+    if (!running && current !== target) { running = true; requestAnimationFrame(tick); }
+  };
+  new IntersectionObserver((e) => { near = e[0].isIntersecting; wake(); }, { rootMargin: "50% 0px" }).observe(section);
+  window.addEventListener("scroll", wake, { passive: true });
+  window.addEventListener("resize", wake, { passive: true });
+  measure();
+  current = target;
+  draw(current);
+}
+
 /** Pause the bottle's spin and the sideways loops while they are off screen (saves battery). */
 function initPauseOffscreen(elements) {
   const io = new IntersectionObserver((entries) => {
@@ -121,8 +167,10 @@ function initCurtain() {
 
 /** Wire up all motion. Safe to call once after the page is rendered. */
 export function initEffects(root) {
+  const pour = root.querySelector(".pour");
   if (reduceMotion) {
     document.documentElement.classList.add("reduce-motion");
+    if (pour) { pour.pourRender(1); pour.querySelectorAll(".pour-step").forEach((li) => li.classList.add("on")); }
     root.querySelectorAll(".reveal").forEach((el) => el.classList.add("in"));
     return;
   }
@@ -131,6 +179,7 @@ export function initEffects(root) {
   initCurtain();
   initTilt(root.querySelectorAll(".tilt"));
   initReveal(root.querySelectorAll(".reveal"));
-  initScrollParallax(root.querySelectorAll("main > section:not(.hero), .marquee, .cta"));
+  if (pour) initPour(pour);
+  initScrollParallax(root.querySelectorAll("main > section:not(.hero):not(.pour), .marquee, .cta"));
   initPauseOffscreen(root.querySelectorAll(".bottle3d, .film, .marquee, .review-strip"));
 }

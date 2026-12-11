@@ -88,6 +88,7 @@ cd product_page && python3 -m http.server 8765
 #      http://localhost:8765/?now=2027-01-01                                (no banner: offer ended)
 npm test                                  # in product_page/: validation, pricing, offer-date tests
 node tests/check_mobile.mjs               # real 375px viewport check in headless Chrome (server must be running)
+node tests/scroll_perf.mjs                # frame times while scrolling the whole page (server must be running)
 ```
 
 ---
@@ -223,22 +224,33 @@ Yes, **because of the indexes**. Measured by `support_tool/scripts/benchmark.py`
 
 ## Part A: product page
 
-A light, editorial **landing-style product page** whose hero is a **short looping pour**: our 3D bottle pours cold brew into a real glass, like a drinks commercial. It's plain HTML/CSS/JS, with no framework, no 3D or animation library and no web fonts. The code (HTML + CSS + JS) is 82 KB, **25 KB gzipped**, including the optional chat script. Images are WebP: per product, one cut-out glass (57–93 KB) and one photo (43–45 KB). All sizes were measured with `wc -c` / `gzip -c`.
+A light, editorial **landing-style product page**: a calm 3D pack shot at the top, then **"The perfect pour"**, a pinned 3D scene that plays as you scroll. It's plain HTML/CSS/JS, with no framework, no 3D or animation library and no web fonts. The code (HTML + CSS + JS) is 98 KB, **30 KB gzipped**, including the optional chat script. Images are WebP: per product, one cut-out glass (57–93 KB) and one photo (43–45 KB). All sizes were measured with `wc -c` / `gzip -c`.
 
-**The hero (6.5 s, loops continuously, all CSS keyframes on one shared clock):**
-1. **Rest (0–0.8 s):** our own **3D Daily Brew bottle** (`bottle.js`: ~80 CSS faces forming real cylinders, with a bold label drawn from `theme.label_text`) stands beside a clear, empty glass.
-2. **Pour (0.8–3.4 s):** the bottle lifts and tips in one smooth move, pivoting at its mouth. A thick, glossy stream of cold brew (colour from `theme.liquid`) pours, and **the glass fills from the bottom up in about 1.6 s**, with a light on the rising surface.
-3. **Pack shot (3.4–6.5 s):** the bottle is set back down beside the full glass, one light sweep crosses the glass, and it holds before looping.
+**Hero:** our own **3D Daily Brew bottle** (`bottle.js`: CSS faces forming real cylinders, with a bold label drawn from `theme.label_text`) turns slowly beside the served glass (the product photo with its background removed). Light crosses the glass now and then. On scroll, each layer leaves at its own speed (word slowest, glass, bottle nearest), and the pointer tilts the stage slightly.
 
-One easing curve (`cubic-bezier(.65, 0, .35, 1)`) drives every move and one soft floor shadow sits under both objects. There are no particles, grain or captions, so the product stays the focus. The pointer tilts the stage slightly in 3D; on phones it sways slowly instead.
+**"The perfect pour" (`scene.js`), driven by scroll.** The section is 4.3 screens tall and its frame stays pinned while you scroll through it:
+1. **Ice:** five 3D ice cubes fall into an empty 3D glass with gravity, tumbling, and land stacked.
+2. **Cold brew:** the bottle lifts, arcs over and tips; a glossy stream pours and the coffee rises around the ice.
+3. **Cold milk:** a milk stream pours in, cream clouds swirl through the coffee and it turns to latte colour. The ratio is 1:1, as the product's serving steps say.
+4. **Enjoy:** the bottle is set back down beside the finished latte.
 
-**Below the hero, scroll parallax:** as each section passes through the screen, its layers move at different speeds. Headings drift slower than the content, photos slide inside their frames, the ingredient words move at two depths, step numbers float, the facts strip slides sideways and the closing photo rises. `effects.js` writes one number per visible section (`--p`, -1 to 1) at most once per frame, and CSS turns it into `transform`, so nothing triggers layout.
+The camera orbits the glass throughout, so the ice and bottle move in real depth. The glass, liquid, clouds and ice are CSS 3D planes: a 40-face cylinder with smooth per-face shading, clear in the middle and bright at the edges like real glass. The step captions come from the product JSON (`how_to_serve`), and the liquid colour comes from `theme.liquid`. The timing is one pure function, `pourScene(t)` in `logic.js`, which is unit-tested: all ice lands before the pour, the glass only fills, it ends 1:1, and the bottle stands back up.
 
-**Opening animation (once per visit):** a dark "Daily Brew" curtain lifts, the giant product word (`theme.hero_word`) rises letter by letter, then the hero fades up and the name, facts and price follow.
+**Smoothness:**
+- The scene follows the scroll with light inertia (frame-rate-independent smoothing) instead of jumping with each wheel notch. The page's own native scrolling is never taken over.
+- The animation loop runs only while the section is near the screen, and stops once it catches up.
+- Everything moves with `transform`, so nothing triggers layout.
+- Sections below the fold use `content-visibility: auto`.
+- All scripts are preloaded in parallel (`modulepreload`).
+- Measured with `node tests/scroll_perf.mjs` (whole page, headless Chrome at 2× pixel density): median and 95th-percentile frame time are 16.7 ms (60 fps) at both 390 px and 1440 px, with 0 frames over 33 ms. See `product_page/tests/scroll_perf_results.md`. This is headless Chrome on a laptop, not a phone.
 
-**How the glass fills:** the drink photo's background was removed on-device with Apple's Vision framework (`VNGenerateForegroundInstanceMaskRequest`, macOS 14; a one-off asset step, no project dependency). The same cut-out is used twice: as a mask for a clear "empty glass" silhouette, and as the full-colour glass, which is revealed from the bottom with `clip-path` while the stream runs. The stream sits behind the glass, so the rising coffee covers its lower end exactly at the surface.
+**Scroll parallax on the other sections:** headings drift slower than content, photos slide inside their frames, the ingredient words move at two depths, step numbers float, the facts strip slides sideways and the closing photo rises. `effects.js` writes one number per visible section (`--p`, -1 to 1) at most once per frame.
 
-**Reduced motion:** the base styles *are* the final pack shot. With `prefers-reduced-motion`, the visitor sees a still frame of the bottle beside the full glass, with no loop, curtain or parallax.
+**Opening animation (once per visit):** a dark "Daily Brew" curtain lifts, the giant product word (`theme.hero_word`) rises letter by letter, then the hero fades up.
+
+**Background removal:** the drink photo's background was removed on-device with Apple's Vision framework (`VNGenerateForegroundInstanceMaskRequest`, macOS 14; a one-off asset step, no project dependency).
+
+**Reduced motion:** with `prefers-reduced-motion` there is no curtain, spin or parallax. The pour section becomes a normal list of the four steps with the finished latte beside them.
 
 **Sections (everything from `products/<slug>.json`):**
 - **Hero:** name, tagline, rating, **fact pills** from `highlights` (each is a fact from our data: ~150 mg caffeine per bottle (KB kb-005), 16 h steep (benefits), 0 g added sugar (benefits)), price and MRP with discount %, and Add to cart.
@@ -260,9 +272,9 @@ The visual direction came from a Dribbble hero shot and reference photos the cli
 - **Honest numbers on the page:** discount % and stars round **down** (9.09% → 9%, 4.5 → 4 stars); the average rating is computed from the reviews.
 - **Safety:** all JSON text goes in via `textContent`, never `innerHTML`; label text is XML-escaped before going into the SVG; `?product=` only accepts `[a-z0-9-]`.
 - **Performance:** per frame, JS only writes CSS variables (at most once per animation frame); CSS turns them into `transform`/`opacity`, which don't trigger layout. The film, the bottle's spin, the drifting beans and the sideways strips pause when off screen.
-- **Accessibility:** **`prefers-reduced-motion` switches all motion off** (no curtain, no film loop, no spin, no parallax: a still product shot; the gliding review strip becomes a normal sideways-scrolling list). Semantic landmarks, one `h1`, labelled sections, decorative 3D marked `aria-hidden` with the product's alt text on its container, keyboard-reachable FAQs and review strip (focus pauses it; repeated cards in the loop are `aria-hidden`, so each review is read once), hidden buy bar is `inert`, visible focus ring, colours chosen for WCAG AA contrast (ratios noted in `styles.css`; not yet verified with an automated tool).
+- **Accessibility:** **`prefers-reduced-motion` switches all motion off** (no curtain, no spin, no parallax, no pinned scroll scene: still pictures; the gliding review strip becomes a normal sideways-scrolling list). Semantic landmarks, one `h1`, labelled sections, decorative 3D marked `aria-hidden` with the product's alt text on its container, keyboard-reachable FAQs and review strip (focus pauses it; repeated cards in the loop are `aria-hidden`, so each review is read once), hidden buy bar is `inert`, visible focus ring, colours chosen for WCAG AA contrast (ratios noted in `styles.css`; not yet verified with an automated tool).
 - **Mobile-first, verified at 375px:** `tests/check_mobile.mjs` drives headless Chrome with a real 375px viewport and checks no horizontal overflow plus correct banner visibility for 5 cases. It caught a real bug in the redesign: the 3-review strip stretched the page to 489px wide until the page grid got `minmax(0, 1fr)`. (`chrome --window-size=375` isn't enough: headless Chrome clamps windows to ≥500px.)
-- **Tests:** `npm test` (18: validation, pricing, offer dates and IST, malformed offer dates, optional fields incl. photo rules, every product photo exists, helpers) + `node tests/check_mobile.mjs`.
+- **Tests:** `npm test` (19: validation, pricing, offer dates and IST, malformed offer dates, optional fields incl. photo rules, every product photo exists, the pour-scene timeline, helpers) + `node tests/check_mobile.mjs` + `node tests/scroll_perf.mjs`.
 
 ### Releasing safely on a live store
 1. **Preview first:** deploy to an unpublished preview theme / staging URL (e.g. a Shopify preview theme). Share the preview link for sign-off; never edit the live theme directly.

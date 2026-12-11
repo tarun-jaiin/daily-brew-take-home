@@ -3444,3 +3444,173 @@ I'll delete stray screenshots that an earlier run left in product_page and check
 - _tool: Bash_ Read eval log tail and +retrieval progress
 - _tool: Bash_ Check AI-log export script usage
 - _tool: Bash_ Re-export redacted AI log; scan repo for secrets
+- _tool: Bash_ Confirm log includes latest work; rerun tests
+- _tool: Bash_ Commit the new hero, parallax and docs
+
+## Claude
+
+The new hero and the scroll parallax are done and committed (17f15a9).
+
+**The hero (6.5 s loop, down from 14 s):**
+- **0–0.8 s:** the bottle stands beside a clear, empty glass.
+- **0.8–3.4 s:** it lifts and tips in one smooth move, a thick glossy stream pours, and the glass fills from the bottom up in about 1.6 s.
+- **3.4–6.5 s:** the bottle is set back down beside the full glass, one light sweep crosses the glass, it holds, then loops.
+- **Removed:** ice cubes, sparkles, bubbles, drifting beans, film grain, the light leak, captions and the grey ghost glass.
+- Every move uses one easing curve, and one soft floor shadow sits under both objects.
+
+**The other sections now have scroll parallax.** As each section passes, its layers move at different speeds: headings drift slower than content, photos slide inside their frames, the ingredient words move at two depths, step numbers float, the facts strip slides sideways and the closing photo rises.
+
+**Checks:**
+- I captured frames at 375 px, 390 px and 1440 px for both products. I lowered the bottle's pour position so it no longer covers the headline, and made the bottle smaller on desktop.
+- All 18 page tests pass, and the 375 px layout check passes on both the static server and the chat server.
+- No JavaScript errors.
+- With reduced motion on, the hero is a still product shot and the parallax is off.
+- The page code is now 25 KB gzipped (it was 27 KB).
+- README Part A and AI_NOTES are updated, and the AI log was re-exported. A secret scan of the repo found nothing.
+
+The +retrieval eval is still running slowly in the background because of Groq's daily token cap (run 2 is at 10 of 15 questions). Its partial data is not committed, and that README row stays TODO until it finishes.
+
+**Still needed from you:**
+- Hand-score the answers with `python eval/score_by_hand.py`.
+- Rotate the two API keys you pasted earlier.
+- Record the video; the PDF requires it.
+- Tell me whether the GitHub repo should be public or private; I won't push until you do.
+
+Open http://127.0.0.1:8765/?product=classic-cold-brew to see it.
+
+
+## User
+
+what more we can do?
+
+
+## Claude
+
+The most valuable things left aren't more features. They're the parts the assignment requires that only you can do, and they matter more than anything I could add.
+
+**Required by the PDF, still open:**
+1. **Hand-score the answers** (about 10 minutes): run `python eval/score_by_hand.py` and mark 30 answers PASS or FAIL. The brief says good answers must be marked by hand; the LLM judge is only the bonus. Right now that README column says TODO, and a reviewer will notice.
+2. **Record the 5-minute video.** It must show a demo, the results table, and one AI mistake you caught. I can write you a minute-by-minute script with what to click and say.
+3. **Push to GitHub.** Tell me public or private and I'll create the repo and push.
+4. **Rotate both API keys.** They were pasted in chat, so treat them as exposed, even though they're not in the repo.
+
+**Worth doing if you have time (in order of value):**
+5. **Finish the +retrieval ablation row.** The eval is running and will finish on its own once Groq's daily limit refills. Then I run the judge and report, and fill in the last TODO. No work from you.
+6. **A "how to review this in 2 minutes" section at the top of the README**: headline numbers, three commands, and links to each part. Reviewers skim, so this has a high payoff.
+7. **An automated accessibility check** on the product page. The README currently says the contrast was "not yet verified with an automated tool". A Lighthouse run would replace that with a measured score.
+8. **A real-phone test** of the hero on your own phone, with a screenshot.
+
+**I'd skip:**
+- More animation polish. The page is already beyond what Part A asks for.
+- The Dubai market build. It's described as a design, which is enough for a bonus.
+- New features in the support tool.
+
+From here, the hiring signal comes from finishing the required parts cleanly and measuring honestly, not from extra scope.
+
+Shall I start by writing the video script and the 2-minute review section while you do the hand-scoring?
+
+
+## User
+
+see animation is nopt looking good, where is that you will add ice, coffee water, you use parallex scroll for this and make proper 3d i have shared different images for refernece use better one.
+
+and another make most smooth website ever.
+
+see please undersatnd the key imp of the project\
+
+
+## Claude
+
+I'll rebuild the hero as a scroll-scrubbed 3D pour: ice drops in, cold brew pours, then milk swirls in, with layers moving at different depths. Everything will run on the compositor so scrolling stays smooth. First, a look at the current hero and bottle code.
+
+- _tool: Bash_ Read hero rendering, bottle API and product JSON
+
+## Claude
+
+I'll check what the knowledge base says about serving (ice, water, milk), so the scene's captions match the brand's real facts.
+
+- _tool: Bash_ Look up serving facts in KB and product JSON
+- _tool: Bash_ Inspect logic.js exports and test style
+- _tool: Bash_ Add pure pour timeline and its test
+
+## Claude
+
+Now the 3D scene module: a real 3D glass, ice cubes, liquid with milk clouds, two streams, and the bottle, all built from CSS planes like the bottle.
+
+- _tool: Write_ /Users/tarunjain/Documents/GutBaket_10Dec/product_page/scene.js
+
+## Claude
+
+Now I'll wire the scene into the page as a section, with captions from the product's serving steps, and make the hero a calm pack shot.
+
+- _tool: Bash_ Read helpers, serve section and main assembly
+- _tool: Bash_ Add pour section and calm pack-shot hero to app.js
+
+## Claude
+
+Next, the smooth scroll driver in effects.js: inertia-smoothed progress, frame-rate independent, and it sleeps when idle.
+
+- _tool: Bash_ Add smoothed scroll driver for the pour scene
+- _tool: Bash_ Reuse timeline step in effects; locate CSS block
+
+## Claude
+
+Now the CSS: a static hero pack shot with depth parallax, plus the pinned 3D pour scene.
+
+- _tool: Bash_ Write hero pack-shot and pour-scene CSS
+- _tool: Bash_ Fix scene details; capture pour scene frames
+- _tool: Read_ /private/tmp/claude-501/s/558907662312/scratchpad/f6/strip.png
+- _tool: Bash_ Locate shading code in scene.js
+- _tool: Bash_ Smooth shading, latte colour, layout; re-capture
+- _tool: Read_ /private/tmp/claude-501/s/558907662312/scratchpad/f6/strip.png
+- _tool: Bash_ Fix seams, shadows, base clip; capture hazelnut and desktop
+- _tool: Read_ /private/tmp/claude-501/s/558907662312/scratchpad/f6/strip.png
+
+## Claude
+
+Nearly there. Two fixes: the bottle's floor shadow should fade while the bottle is lifted, and on desktop the giant "Pour" word should sit behind the scene, not behind the step text.
+
+- _tool: Bash_ Fade bottle shadow with tip; move desktop word
+
+## Claude
+
+Now the smoothness pass. Lower sections will skip rendering until they're near the screen, and anchor links will scroll smoothly. Then I'll measure frame timing during a scripted scroll.
+
+- _tool: Bash_ Add content-visibility and smooth anchor scrolling
+- _tool: Bash_ Find section class names
+- _tool: Bash_ Tag bento section; measure scroll frame timing
+- _tool: Bash_ Run tests, mobile checks, errors, hero shot
+- _tool: Bash_ Capture hero and reduced-motion pour section
+- _tool: Read_ /private/tmp/claude-501/s/558907662312/scratchpad/f6/strip.png
+
+## Claude
+
+The hero is a clean pack shot. With reduced motion, the pour section shows all four steps as a list and the finished latte below them. Now sizes and docs.
+
+- _tool: Bash_ Measure code size incl. scene.js
+- _tool: Bash_ Read index.html head
+- _tool: Bash_ See check_mobile Chrome launch pattern
+- _tool: Bash_ Add modulepreload; add and run scroll smoothness check
+
+## Claude
+
+Now the README Part A and AI_NOTES.
+
+- _tool: Bash_ Update README Part A and AI_NOTES
+
+## Claude
+
+The script failed on a quoting mistake before writing anything, so I'm re-running it fixed.
+
+- _tool: Bash_ Apply AI_NOTES update correctly
+- _tool: Bash_ Write the README Part A section
+- _tool: Bash_ Find stale test counts and file lists
+- _tool: Bash_ Read lines with test counts
+- _tool: Bash_ Update test counts and run commands in docs
+
+## Claude
+
+Final checks: leftover dead code, a re-test, then the log export, secret scan and commit.
+
+- _tool: Bash_ Check for dead code; rerun tests
+- _tool: Bash_ Export log, scan secrets, commit

@@ -168,3 +168,35 @@ export function chatMeta(r) {
   parts.push(`₹${r.cost_inr.toFixed(4)}`, `${r.latency_s.toFixed(1)} s`);
   return parts.join(" · ");
 }
+
+/* ---------- the "perfect pour" scroll scene: one pure timeline, t = scroll progress 0..1 ----------
+   Ice drops first, then the bottle tips and pours (1 part cold brew), then cold milk (1 part), then the
+   camera settles on the finished latte. Every value is 0..1 (or degrees for orbit) so it's easy to test. */
+export const POUR_ICE = 5;
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
+const span = (t, a, b) => clamp01((t - a) / (b - a));
+const smooth = (x) => x * x * (3 - 2 * x);
+
+/** Ice cube i (0..POUR_ICE-1): 0 = above the frame, 1 = resting in the glass. Falls with gravity (ease-in). */
+export function iceDrop(t, i) {
+  const e = span(t, 0.03 + i * 0.035, 0.1 + i * 0.035);
+  return e * e;
+}
+
+/** Everything the scene needs at progress t. */
+export function pourScene(t) {
+  t = clamp01(t);
+  const tip = smooth(span(t, 0.25, 0.33)) - smooth(span(t, 0.58, 0.66));   // bottle tips in, holds, returns
+  const coffee = smooth(span(t, 0.33, 0.57));                                // 1 part cold brew
+  const milk = smooth(span(t, 0.66, 0.86));                                  // 1 part cold milk
+  return {
+    ice: Array.from({ length: POUR_ICE }, (_, i) => iceDrop(t, i)),
+    tip,
+    coffeeStream: t > 0.31 && t < 0.58,
+    milkStream: t > 0.645 && t < 0.86,
+    fill: 0.47 * coffee + 0.47 * milk,          // share of the glass height; 1:1 coffee and milk
+    milk,                                       // how far the milk has mixed in (colour + clouds)
+    orbit: -22 + 44 * smooth(t),                // camera swings around the glass (degrees)
+    step: t < 0.24 ? 0 : t < 0.62 ? 1 : t < 0.88 ? 2 : 3,
+  };
+}

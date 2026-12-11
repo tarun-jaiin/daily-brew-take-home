@@ -7,6 +7,12 @@
   <title>Daily Brew</title>
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="app.js"></script>
+  <!-- fetch the whole module graph at once instead of one import after another -->
+  <link rel="modulepreload" href="logic.js">
+  <link rel="modulepreload" href="bottle.js">
+  <link rel="modulepreload" href="scene.js">
+  <link rel="modulepreload" href="effects.js">
+  <link rel="modulepreload" href="chat.js">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to product</a>
