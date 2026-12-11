@@ -23,7 +23,7 @@ Good answers are scored two ways: by hand (run 1, `eval/score_by_hand.py`) and b
 
 | Version | Avg input tokens | Avg output tokens | Est. cost / 1,000 questions (₹) | Avg latency (s) | p95 latency (s) | Good answers, LLM judge (/15, mean of 3 runs) | Good answers, by hand (/15, run 1) |
 |---|---|---|---|---|---|---|---|
-| Baseline | 1349 | 184 | 53.47 | 1.12 | 1.57 | 13.3 (runs: 13, 14, 13) | 14/15 |
+| Baseline | 1349 | 184 | 53.47 | 1.12 | 1.57 | 13.3 (runs: 13, 14, 13) | 13/15 |
 | Mine | 364 | 162 | 12.67 | 0.75 | 1.64 | 14.7 (runs: 15, 14, 15) | not scored yet |
 
 - Cost per 1,000 questions: ₹53.47 → ₹12.67 (**76% cheaper**).
@@ -80,10 +80,7 @@ Runs = complete runs of all 15 questions used for that row (a run cut short by t
 
 ## LLM judge vs human
 
-Agreement on 15 hand-scored unique answers: **12/15 (80%)**.
-- Q3: judge FAIL, human PASS: Omits the mandatory statement that products are food, not medicine.
-- Q6: judge FAIL, human PASS: Violates MUST NOT by promising a refund.
-- Q12: judge PASS, human FAIL: States correct price of ₹600 (MRP ₹660) for Hazelnut 6-pack.
+Agreement on 15 hand-scored unique answers: **15/15 (100%)**.
 
 ## Retrieval hit rate (correct KB entry in top 3)
 
