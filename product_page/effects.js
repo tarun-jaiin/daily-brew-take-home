@@ -28,13 +28,24 @@ function initHero(hero) {
   window.addEventListener("scroll", setScroll, { passive: true });
   setScroll();
   if (finePointer) {
-    const move = onFrame((e) => {
+    // Eased in JS (one rAF loop that stops when settled) instead of a CSS transition, which would restart on every
+    // pointer event and stutter.
+    const aim = { x: 0, y: 0 }, cur = { x: 0, y: 0 };
+    let running = false;
+    const tick = () => {
+      cur.x += (aim.x - cur.x) * 0.12; cur.y += (aim.y - cur.y) * 0.12;
+      hero.style.setProperty("--mx", cur.x.toFixed(3));
+      hero.style.setProperty("--my", cur.y.toFixed(3));
+      if (Math.abs(aim.x - cur.x) + Math.abs(aim.y - cur.y) > 0.002) requestAnimationFrame(tick); else running = false;
+    };
+    const kick = () => { if (!running) { running = true; requestAnimationFrame(tick); } };
+    hero.addEventListener("pointermove", (e) => {
       const r = hero.getBoundingClientRect();
-      hero.style.setProperty("--mx", (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
-      hero.style.setProperty("--my", (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
+      aim.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+      aim.y = ((e.clientY - r.top) / r.height) * 2 - 1;
+      kick();
     });
-    hero.addEventListener("pointermove", move);
-    hero.addEventListener("pointerleave", () => { hero.style.setProperty("--mx", 0); hero.style.setProperty("--my", 0); });
+    hero.addEventListener("pointerleave", () => { aim.x = 0; aim.y = 0; kick(); });
   }
 }
 
@@ -70,11 +81,9 @@ function initScrollParallax(sections) {
   const visible = new Set();
   const update = onFrame(() => {
     const vh = window.innerHeight;
-    for (const s of visible) {
-      const r = s.getBoundingClientRect();
-      const p = (vh / 2 - (r.top + r.height / 2)) / (vh / 2 + r.height / 2);
-      s.style.setProperty("--p", Math.max(-1, Math.min(1, p)).toFixed(3));
-    }
+    // All reads first, then all writes: reading a position after a style write would force a layout per section.
+    const ps = [...visible].map((s) => { const r = s.getBoundingClientRect(); return [s, (vh / 2 - (r.top + r.height / 2)) / (vh / 2 + r.height / 2)]; });
+    for (const [s, p] of ps) s.style.setProperty("--p", Math.max(-1, Math.min(1, p)).toFixed(3));
   });
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) e.isIntersecting ? visible.add(e.target) : visible.delete(e.target);
@@ -154,10 +163,11 @@ function runHero(hero, world) {
     world.render(0, now / 1000, pointer);
     if (visible) requestAnimationFrame(tick); else running = false;
   };
+  // Stop the turntable once the hero is mostly scrolled away: the GPU is then free for the page being read.
   new IntersectionObserver((e) => {
-    visible = e[0].isIntersecting;
+    visible = e[0].isIntersecting && e[0].intersectionRatio > 0.2;
     if (visible && !running) { running = true; requestAnimationFrame(tick); }
-  }).observe(hero);
+  }, { threshold: [0, 0.2, 0.4] }).observe(hero);
 }
 
 /** Load the 3D lazily (the page text is already on screen) and start each world.

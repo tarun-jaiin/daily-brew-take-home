@@ -330,7 +330,7 @@ function stage(canvas) {
   const resize = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, w < 600 ? 1.75 : 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));   // 1.5x looks sharp and draws ~44% fewer pixels than 2x on Retina
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -401,11 +401,16 @@ export function createHeroWorld(canvas, theme, volume) {
   const level = glassLevel(0.8);
   s.liq.level(level, s.v.ri);
   const target = new Vector3(0.42, 0.74, 0);
+  const glint = new DirectionalLight(new Color(theme.accent), 0);    // already in the vendored bundle, no rebuild
+  st.scene.add(glint);
   return {
     render(_t, time, pointer = { x: 0, y: 0 }) {
       s.world.rotation.y = -0.3 + Math.sin(time * 0.25) * 0.16 + pointer.x * 0.25;
       placeIce(s.ice, Array(POUR_ICE).fill(1), level, time);
       st.rim.position.set(Math.cos(time * 0.3) * 4, 2.5, -4);       // a slow light sweep across the glass
+      const g = Math.sin(time * 0.5);                                   // a warm glint in the product colour glides across the label
+      glint.position.set(g * 4, 1.2, 3);
+      glint.intensity = 1.6 * (1 - Math.abs(g) * 0.5);
       st.frame(target, 1.25, 0.2 + pointer.y * 0.08);
       s.b.setFill(0.84);
       st.draw();

@@ -76,6 +76,12 @@ a { color: inherit; }
 .nav-link { text-decoration: none; font-weight: 600; color: var(--muted); }
 .nav-link:hover, .switcher a:hover { color: var(--ink); }
 .switcher a[aria-current]:hover { color: var(--studio); }
+@media (max-width: 480px) {                  /* phones: the menu stays on one row (scrolls sideways if a label ever grows) */
+  .site-nav { flex-wrap: nowrap; gap: .75rem; font-size: .84rem; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+  .site-nav::-webkit-scrollbar { display: none; }
+  .switcher a { padding: .3rem .7rem; }
+  .nav-link { white-space: nowrap; }
+}
 .logo::after { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--glow); margin-left: 3px; vertical-align: super; }
 
 /* minmax(0, 1fr): grid items default to min-width:auto, so a wide child (the sideways review strip)
@@ -110,20 +116,20 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(4.5rem, 
 .hero, .story { position: relative; }
 .hero .buy { color: #1d1510; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); }
 .hero .discount { background: rgba(255, 255, 255, .1); color: var(--ink); }
-.hero .highlight { box-shadow: none; border: 1px solid var(--line); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.hero .highlight { box-shadow: none; border: 1px solid var(--line); background: rgba(30, 20, 13, .72); }   /* no backdrop blur: it would re-blur the live 3D canvas every frame */
 .gl { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s var(--ease); }
 .gl-ready .gl { opacity: 1; }
 
 /* ---------- hero: giant word far back, the 3D set in front ---------- */
 .hero {
   overflow: clip; display: grid; gap: 1.4rem; padding: .25rem 1.25rem 2.5rem;
-  background: radial-gradient(90% 55% at 50% 58%, #3b2415, transparent 72%), var(--studio);
+  background: radial-gradient(90% 55% at 50% 58%, color-mix(in srgb, var(--accent) 24%, #1f120a), transparent 72%), var(--studio);   /* tinted by the product colour */
 }
 .hero-word {
   position: absolute; left: 0; right: 0; top: .1rem; z-index: 0; margin: 0; text-align: center; white-space: nowrap; pointer-events: none;
   font-weight: 250; letter-spacing: -.055em; line-height: .9; font-size: clamp(3.4rem, 20vw, 15rem); color: var(--ink);
   transform: translate3d(calc(var(--mx, 0) * -18px), calc(var(--sy, 0) * .35px), 0);   /* farthest: drifts down as you scroll */
-  transition: transform .6s var(--ease);
+  will-change: transform;                    /* no CSS transition: --mx is eased in JS, --sy follows the scroll 1:1 */
 }
 .hero-word span { display: inline-block; white-space: pre; animation: letter-up .9s var(--ease) both; animation-delay: calc(var(--intro) + var(--k) * 45ms); }
 .hero-word span {                              /* fades toward the bottom, so the 3D set stands in front of it */
@@ -234,6 +240,16 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(4.5rem, 
 }
 .buy:hover { transform: translateY(-2px); box-shadow: 0 16px 32px rgba(29, 21, 16, .28); }
 .buy:active { transform: translateY(0); }
+.buy.added { background: var(--accent); color: #1d1510; animation: cart-pop .45s var(--ease); }
+@keyframes cart-pop { 40% { transform: scale(1.05); } }
+.cart-toast {
+  position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 70; translate: -50% 16px; opacity: 0;
+  padding: .7rem 1.1rem; border-radius: 999px; background: #1d1510; color: #f6efe7; font-weight: 600; font-size: .92rem;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .3); pointer-events: none; transition: opacity .3s var(--ease), translate .3s var(--ease);
+  white-space: nowrap;
+}
+.cart-toast::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--glow); margin-right: .5rem; vertical-align: middle; }
+.cart-toast.show { opacity: 1; translate: -50% 0; }
 
 /* Touch screens have no hover: the whole scene sways slowly instead, each layer by its own depth.
    Registering --mx/--my as numbers lets CSS animate them (unregistered custom properties can't be tweened). */
@@ -249,14 +265,14 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(4.5rem, 
 .block-head { margin-bottom: 1.5rem; }
 .card { position: relative; border-radius: var(--radius); padding: 1.4rem; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
 .card-num { display: block; font-size: 2.2rem; font-weight: 250; letter-spacing: -.04em; line-height: 1; color: var(--accent-ink); margin-bottom: .7rem; }
-.tilt { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .3s var(--ease); }
+.tilt { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .15s ease-out; }   /* short: --rx/--ry change every frame while the pointer moves */
 .tilt::before {                              /* soft light that follows the pointer */
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 0%), color-mix(in srgb, var(--glow) 12%, transparent), transparent 45%);
 }
 /* reveal on scroll (individual `translate` property composes with the tilt transform) */
-.reveal { opacity: 0; translate: 0 28px; transition: opacity .8s var(--ease), translate .8s var(--ease); transition-delay: calc(var(--i, 0) * 90ms); }
-.reveal.in { opacity: 1; translate: 0 0; }
+.reveal { opacity: 0; translate: 0 28px; scale: .985; transition: opacity .9s var(--ease), translate .9s var(--ease), scale .9s var(--ease); transition-delay: calc(var(--i, 0) * 90ms); }
+.reveal.in { opacity: 1; translate: 0 0; scale: 1; }
 
 /* slanted strip of facts gliding sideways */
 .marquee { background: var(--ink); color: #fff; rotate: -2deg; margin: -1.5rem -1rem 0; padding: .85rem 0; overflow: hidden; }
@@ -276,7 +292,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(4.5rem, 
 .tile-photo:hover .tile-img img { scale: 1.22; }
 .tile p.tile-caption {
   position: absolute; left: .9rem; right: .9rem; bottom: .9rem; padding: .8rem 1rem; border-radius: 16px; color: var(--ink); font-weight: 600;
-  background: rgba(255, 255, 255, .84); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, .95);   /* solid, not blurred: the photo behind it moves while scrolling */
 }
 .tile-dark { background: var(--ink); border-color: var(--ink); color: #fff; display: grid; align-content: end; min-height: 180px; }
 .tile-dark::before {
@@ -360,8 +376,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(4.5rem, 
 .buy-bar {
   position: fixed; z-index: 40; left: .75rem; right: .75rem; bottom: calc(.75rem + env(safe-area-inset-bottom));
   display: flex; gap: .75rem; align-items: center; justify-content: space-between; padding: .6rem .6rem .6rem .8rem;
-  background: rgba(255, 255, 255, .82); border: 1px solid var(--line); border-radius: 20px;
-  -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
+  background: rgba(255, 255, 255, .96); border: 1px solid var(--line); border-radius: 20px;   /* no backdrop blur: it re-renders on every scroll frame */
   box-shadow: 0 18px 44px rgba(29, 21, 16, .16);
   translate: 0 160%; transition: translate .5s var(--ease);
 }

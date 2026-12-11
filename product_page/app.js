@@ -451,6 +451,24 @@ async function loadBanner(slug) {
   }
 }
 
+/** Demo store, no checkout: "Add to cart" confirms with a short button state and a toast (announced to screen readers). */
+function initAddToCart() {
+  const toast = el("div", { cls: "cart-toast", attrs: { role: "status", "aria-live": "polite" } });
+  document.body.append(toast);
+  let count = 0, timer;
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest(".buy");
+    if (!btn || btn.classList.contains("added")) return;
+    count += 1;
+    const label = btn.textContent;
+    btn.classList.add("added"); btn.textContent = "Added ✓";
+    setTimeout(() => { btn.classList.remove("added"); btn.textContent = label; }, 1600);
+    toast.textContent = `Added to cart · ${count} ${count === 1 ? "pack" : "packs"}`;
+    toast.classList.add("show");
+    clearTimeout(timer); timer = setTimeout(() => toast.classList.remove("show"), 2600);
+  });
+}
+
 async function main() {
   const slug = parseSlug(location.search);
   if (slug === null) return showError("Product not found", ["The product link is invalid."]);
@@ -479,6 +497,7 @@ async function main() {
 
   loadContact();
   initBuyBar(document.getElementById("hero-buy"), bar);
+  initAddToCart();
   initEffects(main, { theme, volume: bottleVolume(product.size) });
   loadBanner(slug);
   loadNav(slug);

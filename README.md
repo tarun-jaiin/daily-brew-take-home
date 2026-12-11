@@ -340,7 +340,7 @@ A **landing-style product page with real-time 3D**: a dark studio hero with the 
 
 Sizes, measured with `wc -c` / `gzip -c`: page code (HTML + CSS + JS, including the optional chat) 116 KB, **35 KB gzipped**; three.js bundle 544 KB, **139 KB gzipped**, loaded lazily after the text is on screen. Photos are WebP (43–45 KB each).
 
-**Hero (`gl.js`, `createHeroWorld`):** the bottle stands beside a heavy tumbler of black cold brew. Ice floats in it, condensation beads on the glass, and the label is drawn from `theme.label` / `theme.label_text` and the pack size. The set turns slowly under studio light (a light sweep crosses the glass), and a mouse steers it a little. The giant product word sits behind the glass. Without WebGL the hero shows the pack image instead.
+**Hero (`gl.js`, `createHeroWorld`):** the bottle stands beside a heavy tumbler of black cold brew. Ice floats in it, condensation beads on the glass, and the label is drawn from `theme.label` / `theme.label_text` and the pack size. The set turns slowly under studio light (a light sweep crosses the glass, and a glint in the product's accent colour glides across the label), and a mouse steers it a little. The giant product word sits behind the glass. Without WebGL the hero shows the pack image instead.
 
 **"The perfect pour" (`createPourWorld`, timeline `pourScene(t)` in `logic.js`).** The section is 4.2 screens tall and pinned while you scroll through it:
 1. **Ice:** five ice cubes (rounded, with a cloudy core like freezer ice) fall and tumble into the glass.
@@ -361,8 +361,10 @@ Every caption comes from the product JSON: the ingredients, the steep benefit, t
 - Each scene renders only while it is on screen and something changes, and its frame loop stops once it has caught up.
 - The scenes are built in idle time right after load, so shader compilation never lands mid-scroll. Building them on approach cost 5 slow frames; building them in idle time cut that to 1.
 - Glass is drawn as reflections only (opacity rises with brightness and at grazing angles), in a single pass with no costly transmission pass.
-- Pixel ratio is capped (1.75 on phones).
-- Measured with `node tests/scroll_perf.mjs` (whole page, all 3 scenes running, headless Chrome on an Apple M1 GPU at 2× pixel density): median and p99 frame time 16.7–16.8 ms (60 fps) at both 390 px and 1440 px, with 1 frame over 33 ms in each run. See `product_page/tests/scroll_perf_results.md`. That is a laptop, not a phone.
+- Pixel ratio is capped at 1.5 (sharp on Retina, ~44% fewer pixels than 2×), and the hero turntable stops once the hero is mostly scrolled away.
+- No backdrop blur over anything that moves (3D canvas, parallax photos, the sticky buy bar): it would be re-blurred on every scroll frame. Those panels use near-opaque backgrounds instead.
+- Scroll parallax reads every section's position first, then writes all the styles (no layout thrash). The hero's mouse tilt is eased in one JS loop that stops when settled, instead of a CSS transition that restarts on every pointer event.
+- Measured on 2026-12-11, before the changes above, with `node tests/scroll_perf.mjs` (whole page, all 3 scenes running, headless Chrome on an Apple M1 GPU at 2× pixel density): median and p99 frame time 16.7–16.8 ms (60 fps) at both 390 px and 1440 px, with 1 frame over 33 ms in each run. See `product_page/tests/scroll_perf_results.md`. That is a laptop, not a phone.
 
 **Scroll parallax on the other sections:** headings drift slower than content, photos slide inside their frames, the ingredient words move at two depths, step numbers float, the facts strip slides sideways and the closing photo rises. `effects.js` writes one number per visible section (`--p`, -1 to 1) at most once per frame.
 
@@ -371,7 +373,7 @@ Every caption comes from the product JSON: the ingredients, the steep benefit, t
 **Reduced motion:** with `prefers-reduced-motion` there is no curtain, turntable, parallax or pinned scroll. Each story becomes a normal list of its four steps beside one still 3D frame of the finished result. **Without WebGL** the stories are the same step lists, and the hero shows the pack image.
 
 **Sections (everything from `products/<slug>.json`):**
-- **Hero:** name, tagline, rating, **fact pills** from `highlights` (each is a fact from our data: ~150 mg caffeine per bottle (KB kb-005), 16 h steep (benefits), 0 g added sugar (benefits)), price and MRP with discount %, and Add to cart.
+- **Hero:** name, tagline, rating, **fact pills** from `highlights` (each is a fact from our data: ~150 mg caffeine per bottle (KB kb-005), 16 h steep (benefits), 0 g added sugar (benefits)), price and MRP with discount %, and Add to cart (a demo store with no checkout: the button confirms with "Added ✓" and a short "Added to cart" message that screen readers announce).
 - A **slanted strip** of those facts and the benefit titles gliding sideways.
 - **"Why you'll love it" bento grid:** a large photo tile with the tagline, the 3 benefits as tiles that tilt under the pointer, and a dark rating tile that links to the reviews.
 - **"Just 2 ingredients."** in big type, **how to serve** as numbered steps, **reviews** (score, rating breakdown, and a strip that glides sideways and pauses on hover or keyboard focus), **FAQs** (`<details>`), and a closing **"Ready to brew?"** band with the photo, price and a second Add to cart.
