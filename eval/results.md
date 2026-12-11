@@ -39,6 +39,7 @@ Runs = complete runs of all 15 questions used for that row (a run cut short by t
 | baseline | 3 | 1349 | 184 | 53.47 | 1.12 | 1.57 | 13.3 (runs: 13, 14, 13) |
 | +my prompt (quality rules) | 3 | 1339 | 178 | 52.78 | 0.98 | 1.45 | 13.7 (runs: 13, 14, 14) |
 | +router | 2 | 1084 | 147 | 42.95 | 0.97 | 1.72 | 15.0 |
+| +retrieval | 3 | 364 | 131 | 19.81 | 0.42 | 1.57 | 14.7 (runs: 15, 14, 15) |
 | +model routing | 3 | 364 | 155 | 12.38 | 0.74 | 2.27 | 15.0 |
 | +cache (= mine) | 3 | 364 | 162 | 12.67 | 0.75 | 1.64 | 14.7 (runs: 15, 14, 15) |
 
@@ -47,6 +48,7 @@ Runs = complete runs of all 15 questions used for that row (a run cut short by t
 | baseline | 100% | gpt-oss-120b: 45 | 0 | 0 | 0 |
 | +my prompt (quality rules) | 100% | gpt-oss-120b: 45 | 0 | 0 | 0 |
 | +router | 80% | no LLM: 6, gpt-oss-120b: 24 | 0 | 0 | 0 |
+| +retrieval | 73% | no LLM: 12, gpt-oss-120b: 33 | 0 | 0 | 25 |
 | +model routing | 73% | no LLM: 12, gpt-oss-120b: 3, gpt-oss-20b: 30 | 0 | 0 | 0 |
 | +cache (= mine) | 73% | no LLM: 12, gpt-oss-120b: 3, gpt-oss-20b: 30 | 0 | 0 | 0 |
 
@@ -78,7 +80,7 @@ Runs = complete runs of all 15 questions used for that row (a run cut short by t
 
 ## LLM judge vs human
 
-Not measured yet: `human_score` in `eval/judgments.csv` is empty (104 unique answers to score).
+Not measured yet: `human_score` in `eval/judgments.csv` is empty (123 unique answers to score).
 
 ## Retrieval hit rate (correct KB entry in top 3)
 

@@ -124,12 +124,14 @@ Prices per 1M tokens (Groq, read 2026-12-11, sources in `config/pricing.yaml`): 
 | Baseline | 3 | 1349 | 184 | 53.47 | 1.12 | 100% | 13.3 |
 | + my prompt (quality rules) | 3 | 1339 | 178 | 52.78 | 0.98 | 100% | 13.7 |
 | + router (no-LLM replies) | 2 | 1084 | 147 | 42.95 | 0.97 | 80% | 15.0 |
-| + retrieval (top 3) | – | TODO | TODO | TODO | TODO | TODO | TODO |
+| + retrieval (top 3) | 3 | 364 | 131 | 19.81 | 0.42* | 73% | 14.7 |
 | + model routing | 3 | 364 | 155 | 12.38 | 0.74 | 73% | 15.0 |
 | + cache (= mine) | 3 | 364 | 162 | 12.67 | 0.75 | 73% | 14.7 |
 
-- **Runs:** each step is measured on complete runs of all 15 questions only. Groq's free tier caps `gpt-oss-120b` at 200,000 tokens per day, and the full-knowledge-base steps (baseline, prompt, router) spend ~1,300 input tokens per question on it. That's why `+router` has 2 runs, and the `+retrieval` row is still being measured (TODO until it's done; never estimated).
-- **Retrieval + model routing together** take input tokens from 1084 to 364 and cost from ₹42.95 to ₹12.38: only the 3 relevant KB entries are sent (4 for health questions), and simple questions go to the small model.
+- **Runs:** each step is measured on complete runs of all 15 questions only. Groq's free tier caps `gpt-oss-120b` at 200,000 tokens per day, and the full-knowledge-base steps (baseline, prompt, router) spend ~1,300 input tokens per question on it. That's why `+router` has 2 runs and `+retrieval` was measured over several days.
+- **\* `+retrieval` latency** is the mean of only 20 of its 45 answers: the other 25 hit a free-tier rate-limit retry and are excluded so waiting time doesn't count as model time (see `eval/results.md`). Treat that number as rough.
+- **Retrieval** is the biggest single saving: input tokens 1084 → 364 and cost ₹42.95 → ₹19.81, because only the 3 relevant KB entries are sent (4 for health questions). Questions whose best match is too weak get the fixed "connecting you to support" reply, so LLM calls drop from 80% to 73%. Judge score 15.0 → 14.7 (one answer in one run; within run-to-run noise on 15 questions).
+- **Model routing** then moves simple questions to the small model: ₹19.81 → ₹12.38, at the same quality (15.0).
 - **The router** removes 20% of LLM calls (order status and off-topic get fixed replies) and fixes the baseline's worst failure: it can't promise refunds to the angry customer because that question never reaches an LLM.
 - **The cache shows no saving here, as expected:** the 15 questions have no near-duplicates and the cache is cleared between runs (the +cache row differs from +model routing only by run-to-run noise). Its *decisions* are tested separately: on 8 paraphrase / near-miss pairs it is right **8/8** at threshold 0.95. At my first threshold (0.92) it was 7/8: "after opening" vs "unopened" scored 0.936 and would have served the wrong shelf life, so I raised it.
 - **Retrieval hit rate** (correct KB entry in top 3): hybrid 12/13 on the eval set, **6/6 on held-out Hinglish questions** (BM25 alone: 5/6).
@@ -287,7 +289,7 @@ The visual direction came from a Dribbble hero shot and reference photos the cli
 ---
 
 ## What I'd do with another week
-1. **Finish the ablation and widen human scoring:** measure the `+retrieval` step and the third `+router` run on a paid tier (the free tier's daily token cap on the big model is the only blocker), and hand-score every answer, not just run 1, so judge-vs-human agreement covers all of them (the report already computes it).
+1. **Finish the ablation and widen human scoring:** measure the third `+router` run on a paid tier (the free tier's daily token cap on the big model is the only blocker), and hand-score every answer, not just run 1, so judge-vs-human agreement covers all of them (the report already computes it).
 2. **A bigger eval:** 15 questions can't tell 1 good answer of difference from noise. I'd collect ~100 real support questions (with Hinglish), including near-duplicates so the cache's saving can be measured, not just its correctness.
 3. **Fix the angry-customer gap:** angry + order-status questions go to the fixed handover; I'd keep the handover but add an apology line and flag the ticket as urgent in the Part C tool.
 4. **Connect B and C:** let Brew Buddy answer "where is my order?" from the Part C database after verifying the phone number, instead of always handing over.
