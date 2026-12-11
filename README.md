@@ -1,6 +1,69 @@
-# Daily Brew: take-home
+# Daily Brew: take-home assignment
 
-Made-up D2C coffee brand. Part B is mandatory; the brief asks for A **or** C, and I did both.
+## Start here (plain English, 2-minute read)
+
+**What is this?** A take-home task for a tech internship. "Daily Brew" is a made-up coffee brand that sells cold brew online. The task had three parts. Part B was compulsory, and you had to pick A *or* C. I did all three.
+
+**What I built**
+
+| Part | In one sentence | Who it's for |
+|---|---|---|
+| **B. Brew Buddy** (compulsory) | The brand's AI chat assistant, made **76% cheaper to run** while giving **better answers**. | The business (lower AI bill) and customers (better replies) |
+| **C. "Where is my order?" tool** | A support-team screen: find any customer's orders by phone number, order ID or tracking number, see late deliveries, and send a ready-made reply. | The customer support team |
+| **A. Product page** | A shop page built from a data file, so a new product needs no new code. It has a date-limited offer banner, works on phones, and has real-time 3D scenes that show how the drink is poured and made. | Shoppers, marketing |
+
+**The main result (Part B), in plain words**
+
+The old assistant pasted the *whole* help guide into every question it sent to the AI, and always used the most expensive AI model. Mine:
+1. sends only the 3 most relevant help entries,
+2. answers order-status and off-topic messages with a fixed reply, with no AI cost,
+3. uses a cheaper AI model for simple questions.
+
+| | Old assistant | Mine |
+|---|---|---|
+| Cost per 1,000 customer questions | ₹53.47 | **₹12.67** (76% cheaper) |
+| Average reply time | 1.12 s | **0.75 s** |
+| Good answers out of 15 (checked by an AI judge, 3 runs) | 13.3 | **14.7** |
+| Good answers out of 15 (checked by hand) | *being scored* | *being scored* |
+
+Every number comes from real, saved test runs. Nothing is estimated. If a number isn't measured yet, it says so (TODO).
+
+**See it yourself (about 5 minutes)**
+1. Install Python 3.11+ and get a free key from [Groq](https://console.groq.com) (only the chat needs it).
+2. In a terminal, in this folder:
+   ```bash
+   python3 -m venv .venv && source .venv/bin/activate
+   pip install -r requirements.txt
+   cp .env.example .env        # then open .env and paste your Groq key
+   python demo.py
+   ```
+3. Open **http://127.0.0.1:8765/**. The top menu has everything:
+   - **Classic / Hazelnut**: the two product pages.
+   - **Ask Brew Buddy**: the chat. Each reply shows what it cost.
+   - **Support tool**: the "Where is my order?" screen.
+   - **Results**: all the measured numbers.
+
+**Words used in this README**
+
+| Word | Meaning |
+|---|---|
+| **LLM / AI model** | The AI that writes the answers (here: OpenAI's open models, run by Groq). |
+| **Token** | A small piece of text (about ¾ of a word). AI providers charge per token, so fewer tokens = cheaper. |
+| **KB (knowledge base)** | The help guide the assistant answers from (`kb/` folder, one entry per file). |
+| **Baseline** | The original, expensive assistant given in the assignment, kept unchanged so we can compare. |
+| **Retrieval** | Picking only the few help entries that match the question, instead of sending all of them. |
+| **Router** | A simple rule-checker that spots order-status or off-topic messages and replies without calling the AI. |
+| **LLM judge** | A *different* AI (Google Gemini) that checks each answer against a written "a good answer must…" list. |
+| **₹ / 1,000 questions** | (tokens sent × price + tokens received × price) for 1,000 questions, converted from US$ to ₹. |
+
+**Other files worth opening**
+- [AI_NOTES.md](AI_NOTES.md): 3 times the AI got something wrong and how I caught it, plus 1 decision I made against the AI's advice.
+- [CLAUDE.md](CLAUDE.md): the rules I gave the AI coding tool (e.g. "never invent numbers", "never commit API keys").
+- [ai-logs/](ai-logs/): the full conversation with the AI tool, with keys and email removed.
+
+---
+
+*Everything below is the detailed version for engineers and reviewers.*
 
 > **Numbers policy:** every number in this README comes from a run saved in the repo (`eval/results.md`, `support_tool/benchmark_results.md`). Cells marked **TODO** have not been measured yet and are deliberately left empty.
 
