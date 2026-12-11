@@ -266,3 +266,10 @@ export function contactLinks(c) {
   }
   return links;
 }
+
+/** The online chat server from config/chat.json ({ "api_base": "https://….hf.space" }): https only, no path,
+ *  no trailing slash. Anything else returns null (no chat) rather than calling an unexpected address. */
+export function apiBase(cfg) {
+  const v = cfg && typeof cfg.api_base === "string" ? cfg.api_base.trim().replace(/\/+$/, "") : "";
+  return /^https:\/\/[a-z0-9.-]+$/i.test(v) ? v : null;
+}

@@ -32,6 +32,8 @@ pytest                            # Python tests (router, retrieval, cache, supp
 
 # Everything on one website (store + chat + /support/ + /results/)
 python demo.py                                   # http://127.0.0.1:8765/
+HOST=0.0.0.0 PORT=7860 python demo.py            # online mode (Docker / Hugging Face Space)
+deploy/push_to_hf.sh <user>/<space>              # deploy; GROQ_API_KEY is a Space secret, limits in config/deploy.yaml
 
 # Part B
 python baseline.py                # naive version -> results_baseline.json

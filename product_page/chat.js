@@ -1,7 +1,8 @@
 // "Ask Brew Buddy": a chat panel on the product page, backed by brewbuddy/server.py (/api/ask).
-// Shown only when that backend answers /api/health, so the page still works as a static site.
+// Shown only when a backend answers /api/health: first the page's own server (python demo.py), else the online
+// server named in config/chat.json (used by the GitHub Pages copy). With neither, the page works without chat.
 // All text goes in via textContent (answers and questions are untrusted).
-import { chatMeta, cleanAnswer } from "./logic.js";
+import { apiBase, chatMeta, cleanAnswer } from "./logic.js";
 
 const SUGGESTIONS = [
   "How long does it last after opening?",
@@ -17,12 +18,24 @@ function el(tag, cls, text) {
   return n;
 }
 
-/** Add the chat button + panel if the Brew Buddy backend is running. */
-export async function initChat(productName) {
+/** "" if this page's own server has the chat API, else the configured online server, else null. */
+async function findBackend() {
+  const answers = async (base) => {
+    try { return (await fetch(`${base}/api/health`, { cache: "no-store", signal: AbortSignal.timeout(60000) })).ok; }
+    catch { return false; }
+  };
+  if (await answers("")) return "";
   try {
-    const res = await fetch("/api/health", { cache: "no-store" });
-    if (!res.ok) return;
-  } catch { return; }                       // static hosting: no chat, nothing breaks
+    const base = apiBase(await (await fetch("config/chat.json", { cache: "no-store" })).json());
+    if (base && await answers(base)) return base;     // a sleeping free server can take ~30 s to wake up
+  } catch { /* no config: no chat */ }
+  return null;
+}
+
+/** Add the chat button + panel if a Brew Buddy backend is reachable. */
+export async function initChat(productName) {
+  const base = await findBackend();
+  if (base === null) return;                // static hosting without a backend: no chat, nothing breaks
 
   const fab = el("button", "chat-fab");
   fab.type = "button";
@@ -102,7 +115,7 @@ export async function initChat(productName) {
     input.value = "";
     go.disabled = true;
     try {
-      const res = await fetch("/api/ask", {
+      const res = await fetch(`${base}/api/ask`, {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: q }),
       });
       const data = await res.json();

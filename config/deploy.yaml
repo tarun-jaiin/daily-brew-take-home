@@ -1,0 +1,9 @@
+# Settings for running the site on the public internet (python demo.py on Hugging Face Spaces).
+# The chat spends real API quota on every question, so it is rate-limited per visitor and per day.
+chat_limits:
+  per_visitor_per_hour: 20      # one person can ask 20 questions an hour...
+  per_visitor_per_day: 60       # ...and 60 a day
+  all_visitors_per_day: 600     # whole site: stays well inside Groq's free daily token limit
+# Other sites allowed to call the chat API from a browser (CORS): the GitHub Pages copy of the store.
+cors_origins:
+  - https://tarun-jaiin.github.io

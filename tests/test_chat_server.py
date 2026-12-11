@@ -63,3 +63,21 @@ def test_bad_request_and_static_files(running):
         assert json.load(r) == {"ok": True}
     with urllib.request.urlopen(f"{running}/index.html") as r:
         assert b"Daily Brew" in r.read()
+
+
+def test_rate_limit_and_cors(running, monkeypatch):
+    from brewbuddy.ratelimit import RateLimiter
+    monkeypatch.setattr(server, "limiter", RateLimiter(per_hour=1, per_day=5, site_per_day=10))
+    assert post(running, {"question": "How do I make cold brew at home?"})[0] == 200
+    status, data = post(running, {"question": "How do I make cold brew at home?"})
+    assert status == 429 and "wait" in data["error"]
+    origin = sorted(server.CORS_ORIGINS)[0]
+    req = urllib.request.Request(f"{running}/api/health", headers={"Origin": origin})
+    with urllib.request.urlopen(req) as r:
+        assert r.headers["Access-Control-Allow-Origin"] == origin
+    req = urllib.request.Request(f"{running}/api/health", headers={"Origin": "https://evil.example"})
+    with urllib.request.urlopen(req) as r:
+        assert r.headers["Access-Control-Allow-Origin"] is None
+    pre = urllib.request.Request(f"{running}/api/ask", method="OPTIONS", headers={"Origin": origin})
+    with urllib.request.urlopen(pre) as r:
+        assert r.status == 204 and "POST" in r.headers["Access-Control-Allow-Methods"]

@@ -8,8 +8,13 @@
   /results/          Part B's measured results (eval/results.md, shown as a web page)
 
 It only routes requests to the existing servers (brewbuddy/server.py and support_tool/app.py), which still run
-on their own as before. Standard library only. Binds to 127.0.0.1: there is no login, so don't expose it as-is.
+on their own as before. Standard library only.
+
+Locally it listens on 127.0.0.1 only. Online (Hugging Face Spaces, see Dockerfile) HOST=0.0.0.0 and PORT come from
+the environment; the chat is then rate-limited per visitor and per day (config/deploy.yaml). The support tool uses
+made-up demo data, which is rebuilt from the CSVs whenever the server restarts.
 """
+import os
 import html
 import re
 import sys
@@ -132,14 +137,15 @@ class Handler(chat_server.Handler, support_app.Handler):
         return chat_server.Handler.do_POST(self)
 
 
-def main(port: int = 8765) -> None:
+def main(port: int = 8765, host: str = "127.0.0.1") -> None:
     load_dotenv(ROOT / ".env")
     if not support_app.DB_PATH.exists():
         db.build(support_app.DB_PATH, ROOT / "support_tool/data")
     handler = partial(Handler, directory=str(ROOT / "product_page"))
-    print(f"Daily Brew demo: http://127.0.0.1:{port}/   (store, chat, /support/, /results/)")
-    ThreadingHTTPServer(("127.0.0.1", port), handler).serve_forever()
+    print(f"Daily Brew demo: http://{host}:{port}/   (store, chat, /support/, /results/)", flush=True)
+    ThreadingHTTPServer((host, port), handler).serve_forever()
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]) if len(sys.argv) > 1 else 8765)
+    main(int(sys.argv[1]) if len(sys.argv) > 1 else int(os.environ.get("PORT", 8765)),
+         os.environ.get("HOST", "127.0.0.1"))

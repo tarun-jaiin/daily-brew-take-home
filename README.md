@@ -237,7 +237,15 @@ Brew Buddy:  Sorry your order hasn't reached you yet ... share your order number
              order status · no LLM call · ₹0.0000 · 0.0 s
 ```
 
-Order-status, off-topic and unanswerable questions cost ₹0. Simple questions go to the small model, and angry or multi-part ones to the big one. The ₹ figure uses the same formula as the results table (`brewbuddy/cost.py`). Served on 127.0.0.1 only, with questions capped at 500 characters: there's no login or rate limit, so it isn't meant to be exposed as-is.
+Order-status, off-topic and unanswerable questions cost ₹0. Simple questions go to the small model, and angry or multi-part ones to the big one. The ₹ figure uses the same formula as the results table (`brewbuddy/cost.py`). Run locally it listens on 127.0.0.1 only, with questions capped at 500 characters.
+
+### Putting the chat online (ready, optional)
+
+The brief doesn't ask for hosting, but the code is ready for it, so the chat can also work on the live GitHub page (and on phones):
+- **Where it runs:** a free [Hugging Face Space](https://huggingface.co/spaces) builds the `Dockerfile` and runs `python demo.py` (store + chat + support tool + results). The Groq key is stored as a Space *secret*, never in git or the image.
+- **Abuse limits** (`config/deploy.yaml`, enforced in `brewbuddy/ratelimit.py`): 20 questions per visitor per hour, 60 per day, 600 for the whole site per day. That keeps a public demo inside Groq's free tier. Only listed origins (the GitHub page) may call the chat API from another site (CORS).
+- **How the page finds it:** `product_page/chat.js` first asks its own server; if there isn't one (GitHub Pages), it uses `api_base` from `product_page/config/chat.json`. Empty means "no online chat", and the page works as before.
+- **Deploy:** create a Docker Space, add the `GROQ_API_KEY` secret, run `huggingface-cli login` once, then `deploy/push_to_hf.sh <user>/<space>`.
 
 ### How it works
 

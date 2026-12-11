@@ -215,3 +215,13 @@ test("contact links are validated and built safely; bad or empty ones are left o
   assert.equal(contactLinks(cfg).length, Object.values(cfg).filter((v) => typeof v === "string" && v && v !== cfg.name).length,
     "every filled-in contact in config/contact.json is valid");
 });
+
+import { apiBase } from "../logic.js";
+
+test("online chat server address: https host only", () => {
+  assert.equal(apiBase({ api_base: "https://someone-daily-brew.hf.space/" }), "https://someone-daily-brew.hf.space");
+  assert.equal(apiBase({ api_base: "http://insecure.example" }), null);
+  assert.equal(apiBase({ api_base: "https://x.example/path" }), null);
+  assert.equal(apiBase({ api_base: "" }), null);
+  assert.equal(apiBase(null), null);
+});
