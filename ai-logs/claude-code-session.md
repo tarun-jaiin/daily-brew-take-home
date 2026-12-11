@@ -3293,3 +3293,154 @@ The cap bug is a good example of an AI mistake caught by checking screenshots. I
 Next: re-export the logs, scan for secrets and commit.
 
 - _tool: Bash_ Re-export logs, scan secrets, commit
+
+## Claude
+
+The cinematic pour version is built and committed (`12f2579`). It took about 1 hour 15 minutes, a bit under my estimate.
+
+**What it does now:** the hero plays a continuous ~14-second loop:
+
+| Shot | What happens |
+|---|---|
+| **01 · The bottle** | Our 3D bottle floats in at a tilt and slowly turns, while the camera pushes in. The bottle now has a bold label (dark for Classic), like your reference. |
+| **02 · The pour** | The bottle swings into a pouring pose. Ice drops into the glass, a stream of cold brew pours with splashes, and **the glass fills from the bottom up**. |
+| **03 · Ready** | The bottle stands beside the full glass. Light sweeps across the glass, bubbles rise, and ice cubes **orbit the glass in 3D**, passing behind it and in front of it. Then it loops. |
+
+- **Background removed:** both glass photos were cut out on your Mac with Apple's own tool, so the edges are clean (glass, ice, straw and handle).
+- **Sharper images:** the photos are now higher resolution.
+- **Cinematic feel:** coffee beans drift down, a warm light leak moves across, and there's a fine film grain. Captions and progress bars change with each shot.
+- **The bottle is never hidden:** it's the main subject of shots 1 and 2, and sits beside the glass in shot 3.
+
+**Checked:**
+- All 18 page tests pass.
+- The phone-width (375 px) check passes 5/5.
+- No browser errors.
+- The desktop hero fits in one screen.
+- With "reduce motion" turned on, it shows a clean still of the bottle beside the glass.
+
+**Your reference images:** I used them only as direction. They belong to other brands' sites (one is from Absolut), so I didn't put them in the project.
+
+I also hit a real bug along the way and added it to AI_NOTES as an AI mistake I caught. The caption style accidentally hid the bottle's cap, and no test failed; I spotted it by zooming into a screenshot.
+
+**See it:** open http://127.0.0.1:8766/?product=classic-cold-brew and `?product=hazelnut-cold-brew`. Refresh to replay the opening curtain once per tab.
+
+**Still open from before:**
+- The `+retrieval` comparison row is still crawling on Groq's daily cap; the README says TODO there.
+- Your to-dos: hand-score (`python eval/score_by_hand.py`), rotate both API keys, record the video, and decide on the GitHub repo (public or private).
+
+
+## User
+
+I DIDNT LIKE THIS ANIMATION MAKE IT PROFESIONAL AND THIS IS I THINK SLOW !
+PLEASE MAKE A PROFFESIONAL TYPE
+
+
+## Claude
+
+Understood. Before I redo it, here's my read of what looks unprofessional right now, then one quick question.
+
+- **Too slow:** a 14-second loop with long holds.
+- **Too many gimmicks:** the little square ice cubes, the "+" sparkles, the film grain, the drifting beans and the grey "empty glass" ghost read as cheap.
+- **The stream is too thin:** a thin brown line doesn't look like real liquid.
+
+Professional product sites (Apple, premium drinks brands) use fewer elements, one big crisp product, fast confident motion with smooth easing, clean shadows, and nothing that looks fake. That's what I'll do: remove the gimmicks, tighten the timing to around 6–7 seconds, and use smooth, sharp transitions. The open question is what the motion itself should show.
+
+- _tool: AskUserQuestion_ 
+- _tool: Bash_ Simplify film markup: no particles, captions or rings
+
+## Claude
+
+Noted: the hero gets the fast pour, and the other sections get scroll parallax. Now I'll update the CSS.
+
+- _tool: Bash_ Locate film-related CSS rules
+- _tool: Bash_ Read film CSS block and effects.js
+
+## Claude
+
+Next I'll check the section markup and the reveal/tilt CSS, so the scroll parallax doesn't fight the existing transforms.
+
+- _tool: Bash_ Read section CSS and markup classes
+
+## Claude
+
+Now the CSS rewrite: a 6.5 s pour, a clean empty glass, no particles, and scroll parallax for the sections.
+
+- _tool: Bash_ Rewrite the film CSS and add the scroll-parallax rules
+
+## Claude
+
+Next I'll fix the hover-scale override, make the empty glass a plain element, and add the scroll-parallax JS.
+
+- _tool: Bash_ Fix hover scale, empty-glass element, add scroll parallax JS
+- _tool: Bash_ Drop unused shadow span; check page assembly
+- _tool: Bash_ Update header comment; check frame-capture script
+- _tool: Bash_ Capture mobile frames across one loop
+- _tool: Bash_ Find a Python with PIL
+- _tool: Bash_ Combine frames into a contact sheet
+
+## Claude
+
+Rebuilding the hero as a fast 6.5 s pour and adding scroll parallax to the other sections. I'm now checking frames from the new animation.
+
+- _tool: Read_ /private/tmp/claude-501/s/558907662312/scratchpad/f6/strip.png
+
+## Claude
+
+Much cleaner: one bottle, one stream, the glass fills, then the pack shot. Three fixes: the bottle is too small, the stream looks like a dashed rope, and the bottle crowds the glass. Adjusting.
+
+- _tool: Bash_ Enlarge bottle, thicken stream, re-capture frames
+- _tool: Read_ /private/tmp/claude-501/s/558907662312/scratchpad/f6/strip.png
+
+## Claude
+
+Looks professional now. The tipped bottle overlaps the headline a little, so I'm lowering the pour position, then checking desktop and the hazelnut product.
+
+- _tool: Bash_ Lower pour pose; capture desktop and 375px frames
+- _tool: Read_ /private/tmp/claude-501/s/558907662312/scratchpad/f6/strip.png
+
+## Claude
+
+Mobile looks good. On desktop the tipped bottle is too large for its stage and covers the headline, so I'm scaling it down for desktop.
+
+- _tool: Bash_ Shrink desktop bottle scale; re-capture desktop
+- _tool: Read_ /private/tmp/claude-501/s/558907662312/scratchpad/f6/strip.png
+
+## Claude
+
+Desktop looks right. Now the checks: console errors, unit tests, the mobile layout checks on both servers, reduced motion, and whether the section parallax actually moves.
+
+- _tool: Bash_ Run unit tests and console-error capture
+- _tool: Bash_ Show test output, run error capture, locate mobile check
+
+## Claude
+
+The old error-capture script turns out to be a copy of the frame script, so I'll write a small proper one.
+
+- _tool: Bash_ Check console errors and parallax values
+- _tool: Bash_ Mobile checks on both servers, reduced-motion still
+- _tool: Bash_ Count chat-server checks; screenshot scrolled sections
+- _tool: Read_ /private/tmp/claude-501/s/558907662312/scratchpad/f6/strip.png
+
+## Claude
+
+Everything renders cleanly, and reduced motion shows a still pack shot. Now I'll re-measure sizes and update the docs.
+
+- _tool: Bash_ Measure code size; find doc lines to update
+- _tool: Bash_ Measure code size properly; read README Part A
+- _tool: Bash_ Gzip size with default level; image sizes
+
+## Claude
+
+The code is now 82 KB, 25 KB gzipped (down from 89/27). Updating the README and AI_NOTES.
+
+- _tool: Bash_ Rewrite README Part A and AI_NOTES design notes
+- _tool: Bash_ Fix note ordering; check background eval status
+
+## Claude
+
+I'll delete stray screenshots that an earlier run left in product_page and check on the background eval.
+
+- _tool: Bash_ Remove stray screenshots; check eval progress
+- _tool: Bash_ Read eval log tail and +retrieval progress
+- _tool: Bash_ Check AI-log export script usage
+- _tool: Bash_ Re-export redacted AI log; scan repo for secrets

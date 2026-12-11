@@ -1,4 +1,4 @@
-// Motion layer: intro curtain, layered hero parallax (pointer + scroll), card tilt, reveal-on-scroll,
+// Motion layer: intro curtain, layered hero parallax (pointer + scroll), scroll parallax on sections, card tilt, reveal-on-scroll,
 // pausing off-screen loops, sticky buy bar. The intro itself is pure CSS (keyframes on first paint).
 // Rules that keep it fast and kind:
 // - Only CSS custom properties are written per frame; CSS turns them into transform/opacity
@@ -60,6 +60,28 @@ function initReveal(elements) {
   elements.forEach((el) => io.observe(el));
 }
 
+/** Scroll parallax for the sections below the hero: each one gets --p, its centre's position on screen
+ *  (-1 entering at the bottom, 0 centred, 1 leaving at the top). CSS moves its layers by different amounts.
+ *  Only sections that are on screen are measured, at most once per frame. */
+function initScrollParallax(sections) {
+  const visible = new Set();
+  const update = onFrame(() => {
+    const vh = window.innerHeight;
+    for (const s of visible) {
+      const r = s.getBoundingClientRect();
+      const p = (vh / 2 - (r.top + r.height / 2)) / (vh / 2 + r.height / 2);
+      s.style.setProperty("--p", Math.max(-1, Math.min(1, p)).toFixed(3));
+    }
+  });
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) e.isIntersecting ? visible.add(e.target) : visible.delete(e.target);
+    update();
+  });
+  sections.forEach((s) => io.observe(s));
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update, { passive: true });
+}
+
 /** Pause the bottle's spin and the sideways loops while they are off screen (saves battery). */
 function initPauseOffscreen(elements) {
   const io = new IntersectionObserver((entries) => {
@@ -109,5 +131,6 @@ export function initEffects(root) {
   initCurtain();
   initTilt(root.querySelectorAll(".tilt"));
   initReveal(root.querySelectorAll(".reveal"));
-  initPauseOffscreen(root.querySelectorAll(".bottle3d, .film, .dust, .marquee, .review-strip"));
+  initScrollParallax(root.querySelectorAll("main > section:not(.hero), .marquee, .cta"));
+  initPauseOffscreen(root.querySelectorAll(".bottle3d, .film, .marquee, .review-strip"));
 }

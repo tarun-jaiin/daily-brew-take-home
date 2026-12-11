@@ -1,6 +1,6 @@
 // Renders a product page from products/<slug>.json and the offer banner from config/offers.json.
 // All product text is inserted with textContent (never innerHTML), so JSON content can't inject HTML.
-// Layout: a looping "product film" hero (3D bottle, then the served drink) with an intro animation, then
+// Layout: a looping 6.5 s "pour film" hero (the 3D bottle pours into the served glass), then
 // a facts strip, bento benefits, ingredients, serving steps, reviews, FAQs and a closing buy band.
 // Motion lives in effects.js and styles.css, the 3D bottle in bottle.js; without them the page is still complete.
 import { buildBottle } from "./bottle.js";
@@ -91,16 +91,6 @@ function heroWord(text) {
   return word;
 }
 
-/** Coffee beans drifting down through the whole hero at different depths (far ones small and soft). */
-function beanDust() {
-  const wrap = el("div", { cls: "dust", attrs: { "aria-hidden": "true" } });
-  // [x%, depth 0..1, duration s, start offset s, rotation]
-  [[6, .3, 15, 0, 40], [18, .8, 11, 4, -20], [31, .4, 17, 9, 70], [47, .2, 19, 2, 10], [62, .9, 12, 7, -60],
-   [74, .5, 14, 11, 30], [86, .7, 13, 1, -45], [94, .3, 18, 6, 80]]
-    .forEach(([x, d, t, o, r]) => wrap.append(deco("dust-bean", { x: `${x}%`, d, t: `${t}s`, o: `-${o}s`, r: `${r}deg` })));
-  return wrap;
-}
-
 /** Arch-framed drink photo (bento and closing band). Falls back to a warm gradient if there's no photo. */
 function archPhoto(p, cls = "arch") {
   const frame = el("div", { cls });
@@ -112,9 +102,9 @@ function archPhoto(p, cls = "arch") {
   return frame;
 }
 
-/** The served glass, background removed. Two copies of the same cut-out: a pale "empty" one, and the
- *  full-colour one revealed from the bottom up while the pour runs, so the glass visibly fills. The light
- *  sweep, bubbles and sparkles are masked to the glass's own outline, so they only appear on the glass. */
+/** The served glass, background removed. Two copies of the same cut-out: a clear "empty" one, and the
+ *  full-colour one revealed from the bottom up during the pour, so the glass visibly fills. One light sweep,
+ *  masked to the glass outline, crosses it once it's full. */
 function glass(p) {
   const wrap = el("div", { cls: "glass-wrap" });
   if (!p.photo?.cutout) {                 // no cut-out: show the framed photo instead (still a complete page)
@@ -124,57 +114,29 @@ function glass(p) {
   }
   wrap.style.setProperty("--cut", `url("${p.photo.cutout}")`);     // validated local path (logic.js)
   const img = (cls) => el("img", { cls, attrs: { src: p.photo.cutout, alt: "", width: "873", height: "1062", decoding: "async" } });
-  const ringHolder = (side) => {               // same orbit twice: cubes behind the glass, cubes in front of it
-    const holder = el("div", { cls: `ring-holder ${side}` });
-    const ring = el("div", { cls: "ring" });
-    [0, 120, 240].forEach((a, k) => ring.append(deco("orbit-ice", { a: `${a}deg`, k })));
-    holder.append(ring);
-    return holder;
-  };
   const fx = el("div", { cls: "glass-fx" });
   fx.append(el("span", { cls: "sheen" }));
-  [[34, 0, 3.6], [48, 1.2, 4.2], [60, 2.3, 3.2], [42, 3.1, 4.8], [55, .6, 3.9], [66, 1.8, 4.4]]
-    .forEach(([x, o, t]) => fx.append(deco("bubble", { x: `${x}%`, o: `-${o}s`, t: `${t}s` })));
-  [[28, 40, 0], [70, 52, 1.1], [38, 66, 2.2], [62, 30, 3.3]]
-    .forEach(([x, y, o]) => fx.append(deco("sparkle", { x: `${x}%`, y: `${y}%`, o: `-${o}s` })));
-  wrap.append(el("span", { cls: "glass-shadow" }), ringHolder("back"), img("glass glass-empty"), img("glass glass-full"),
-    el("span", { cls: "fill-line" }), fx, ringHolder("front"));
+  wrap.append(el("span", { cls: "glass glass-empty" }), img("glass glass-full"), el("span", { cls: "fill-line" }), fx);
   return wrap;
 }
 
-/** The hero "film": one stage that loops forever like a product commercial (~14 s):
- *  1. the bottle floats in, tilted and turning;  2. it swings into a pouring pose, ice drops into the glass,
- *  a stream of cold brew pours and the glass fills;  3. pack shot: bottle and full glass together, light
- *  sweeping over the glass, ice orbiting. Then it starts again. All of it is CSS keyframes on one clock. */
+/** The hero "film": a ~6.5 s loop like a drinks commercial. The bottle stands beside an empty glass, lifts
+ *  and tips in one move, pours, the glass fills, the bottle is set back down and light crosses the full glass.
+ *  Everything runs on one CSS clock (styles.css); this only builds the pieces. */
 function film(p, theme) {
   const f = el("div", { cls: "film", attrs: { role: "img",
     "aria-label": p.photo ? `${p.image.alt}, pouring into a glass: ${p.photo.alt}` : p.image.alt } });
   f.style.setProperty("--pour", theme.liquid);
   f.append(el("div", { cls: "film-glow", attrs: { "aria-hidden": "true" } }));
-
   const stage = el("div", { cls: "stage", attrs: { "aria-hidden": "true" } });
-  const rig = el("div", { cls: "rig" });                  // pivots at the bottle's mouth, so pouring tilts it naturally
+  const rig = el("div", { cls: "rig" });                  // pivots at the bottle's mouth, so tipping pours from the right spot
   const bp = el("div", { cls: "bottle-pos" });
   bp.append(buildBottle(theme, theme.label_text));
   rig.append(bp);
   const stream = el("div", { cls: "stream" });
   stream.append(el("span", { cls: "stream-core" }));
-  const splash = el("div", { cls: "splash" });
-  [[-14, 0], [10, 1], [-4, 2], [16, 3], [-18, 4]].forEach(([x, k]) => splash.append(deco("drop", { dx: `${x}px`, k })));
-  const iceDrop = el("div", { cls: "ice-drop" });
-  [[-22, 0, -14], [6, 1, 22], [20, 2, -6]].forEach(([x, k, r]) => iceDrop.append(deco("drop-ice", { dx: `${x}px`, k, r: `${r}deg` })));
-  stage.append(glass(p), iceDrop, stream, splash, rig);
-
-  // Captions + progress bars on the same clock. Text comes from the product JSON.
-  const caps = el("ol", { cls: "film-caps", attrs: { "aria-hidden": "true" } });
-  const firstSentence = p.tagline.split(/(?<=\.)\s/)[0];
-  [["a", "01 · The bottle", p.benefits[0].title], ["b", "02 · The pour", p.how_to_serve[1] ?? p.how_to_serve[0]],
-   ["c", "03 · Ready", firstSentence]].forEach(([k, num, text]) => {
-    const li = el("li", { cls: `fcap fcap-${k}` });
-    li.append(el("span", { cls: "fcap-bar" }), el("span", { cls: "fcap-num", text: num }), el("span", { cls: "fcap-text", text }));
-    caps.append(li);
-  });
-  f.append(stage, caps);
+  stage.append(el("span", { cls: "floor" }), glass(p), stream, rig);
+  f.append(stage);
   return f;
 }
 
@@ -206,7 +168,7 @@ function renderHero(p, theme) {
     el("button", { cls: "buy", text: "Add to cart", attrs: { type: "button", id: "hero-buy" } }));
   side.append(buy);
 
-  hero.append(beanDust(), film(p, theme), copy, side);
+  hero.append(film(p, theme), copy, side);
   return hero;
 }
 

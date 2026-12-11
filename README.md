@@ -223,20 +223,22 @@ Yes, **because of the indexes**. Measured by `support_tool/scripts/benchmark.py`
 
 ## Part A: product page
 
-A light, editorial **landing-style product page** whose hero is a **looping product "film"**: our 3D bottle pours cold brew into a real glass of ice, like a drinks commercial. It's plain HTML/CSS/JS, with no framework, no 3D or animation library and no web fonts. The code (HTML + CSS + JS) is 89 KB, **27 KB gzipped**, including the optional chat script. Images are WebP: per product, one cut-out glass (57–93 KB) and one photo (43–45 KB). All sizes were measured with `wc -c` / `gzip -c`.
+A light, editorial **landing-style product page** whose hero is a **short looping pour**: our 3D bottle pours cold brew into a real glass, like a drinks commercial. It's plain HTML/CSS/JS, with no framework, no 3D or animation library and no web fonts. The code (HTML + CSS + JS) is 82 KB, **25 KB gzipped**, including the optional chat script. Images are WebP: per product, one cut-out glass (57–93 KB) and one photo (43–45 KB). All sizes were measured with `wc -c` / `gzip -c`.
 
-**The hero film (~14 s, loops continuously, all CSS keyframes on one shared clock):**
-1. **The bottle:** our own **3D Daily Brew bottle** (`bottle.js`: ~80 CSS faces forming real cylinders, with a bold label drawn from `theme.label_text`) floats in, tilted and turning, while the camera slowly pushes in.
-2. **The pour:** the bottle swings into a pouring pose, pivoting at its mouth. Ice cubes drop into the glass, a stream of cold brew (colour from `theme.liquid`) pours with a flowing highlight and splashes, and **the glass fills from the bottom up** with a moving liquid surface.
-3. **Ready:** the closing product shot shows the bottle beside the full glass. Light sweeps across the glass, bubbles rise and sparkles twinkle (all masked to the glass's own outline), and ice cubes **orbit the glass in real 3D**, passing behind and in front of it.
+**The hero (6.5 s, loops continuously, all CSS keyframes on one shared clock):**
+1. **Rest (0–0.8 s):** our own **3D Daily Brew bottle** (`bottle.js`: ~80 CSS faces forming real cylinders, with a bold label drawn from `theme.label_text`) stands beside a clear, empty glass.
+2. **Pour (0.8–3.4 s):** the bottle lifts and tips in one smooth move, pivoting at its mouth. A thick, glossy stream of cold brew (colour from `theme.liquid`) pours, and **the glass fills from the bottom up in about 1.6 s**, with a light on the rising surface.
+3. **Pack shot (3.4–6.5 s):** the bottle is set back down beside the full glass, one light sweep crosses the glass, and it holds before looping.
 
-Captions and progress bars change with each shot, using text from the product JSON. Around the film, coffee beans drift down at different depths (far ones smaller and softer), a warm light leak moves slowly, and a fine film grain gives the cinematic finish. The pointer tilts the stage in 3D; on phones it sways slowly instead.
+One easing curve (`cubic-bezier(.65, 0, .35, 1)`) drives every move and one soft floor shadow sits under both objects. There are no particles, grain or captions, so the product stays the focus. The pointer tilts the stage slightly in 3D; on phones it sways slowly instead.
 
-**Opening animation (once per visit):** a dark "Daily Brew" curtain lifts, the giant product word (`theme.hero_word`) rises letter by letter, then the film starts and the name, facts and price fade up.
+**Below the hero, scroll parallax:** as each section passes through the screen, its layers move at different speeds. Headings drift slower than the content, photos slide inside their frames, the ingredient words move at two depths, step numbers float, the facts strip slides sideways and the closing photo rises. `effects.js` writes one number per visible section (`--p`, -1 to 1) at most once per frame, and CSS turns it into `transform`, so nothing triggers layout.
 
-**How the glass fills:** the drink photo's background was removed on-device with Apple's Vision framework (`VNGenerateForegroundInstanceMaskRequest`, macOS 14; a one-off asset step, no project dependency). The page stacks two copies of that cut-out: a pale "empty glass" and the full-colour one, which is revealed from the bottom with `clip-path` while the stream runs.
+**Opening animation (once per visit):** a dark "Daily Brew" curtain lifts, the giant product word (`theme.hero_word`) rises letter by letter, then the hero fades up and the name, facts and price follow.
 
-**Reduced motion:** the base styles *are* the final product shot. With `prefers-reduced-motion`, the visitor sees a still frame of the bottle beside the full glass, with no loop, curtain, grain or drifting beans.
+**How the glass fills:** the drink photo's background was removed on-device with Apple's Vision framework (`VNGenerateForegroundInstanceMaskRequest`, macOS 14; a one-off asset step, no project dependency). The same cut-out is used twice: as a mask for a clear "empty glass" silhouette, and as the full-colour glass, which is revealed from the bottom with `clip-path` while the stream runs. The stream sits behind the glass, so the rising coffee covers its lower end exactly at the surface.
+
+**Reduced motion:** the base styles *are* the final pack shot. With `prefers-reduced-motion`, the visitor sees a still frame of the bottle beside the full glass, with no loop, curtain or parallax.
 
 **Sections (everything from `products/<slug>.json`):**
 - **Hero:** name, tagline, rating, **fact pills** from `highlights` (each is a fact from our data: ~150 mg caffeine per bottle (KB kb-005), 16 h steep (benefits), 0 g added sugar (benefits)), price and MRP with discount %, and Add to cart.
