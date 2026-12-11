@@ -281,6 +281,7 @@ question → router ──order status──→ fixed handover reply (no LLM)
 - The eval has no near-duplicate questions, so the cache's real hit rate is unknown until it sees production traffic (its correctness is checked on 8 pairs above).
 - 15 questions is a small eval; differences of 1 good answer are noise.
 - Even at temperature 0, gpt-oss answers vary a little between runs: mine's one failure (Hinglish shelf-life answer without "keep it refrigerated") happened in 1 of 3 runs. That's why every version is run 3 times and the table shows each run's score.
+- **Some Hinglish questions get "not sure" even when the answer is in the KB.** The "not sure" safety cutoff uses meaning-similarity, and the embedding model scores romanized Hindi low. Found while testing after the eval: "bottle toota hua aaya, ab kya karu?" (a held-out question whose correct entry retrieval *does* find) and "Kitne din tak fresh rehta hai?" ("rehta" isn't in the glossary) both get the handover reply instead of an answer. That is safe (no wrong facts), but unhelpful. Adding words to the glossary alone isn't enough: with "rehta" added, the second question got past the cutoff but the model replied in Devanagari asking which product. A proper fix (also letting a strong keyword match pass the cutoff, and telling the model to answer in the customer's script) changes the measured system, so it needs a fresh eval run first; it's in the plan for next week.
 
 ### Bonus: launching in Dubai (second market)
 
@@ -402,3 +403,4 @@ The visual direction came from a Dribbble hero shot and reference photos the cli
 4. **Connect B and C:** let Brew Buddy answer "where is my order?" from the Part C database after verifying the phone number, instead of always handing over.
 5. **Production basics:** log route/model/tokens per answer, alert on cost per 1,000 drifting up, and run the eval in CI on every prompt or KB change.
 6. **Dubai for real:** implement the `extends:` merge, Arabic eval questions, and AED prices from the business.
+7. **Fix Hinglish "not sure" answers** (see Known limitations): let a strong keyword match pass the cutoff, answer in the customer's script, add these questions to the held-out set, then re-run the eval and update the table.
