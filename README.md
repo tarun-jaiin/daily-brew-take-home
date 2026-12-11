@@ -226,33 +226,39 @@ Yes, **because of the indexes**. Measured by `support_tool/scripts/benchmark.py`
 
 ## Part A: product page
 
-A light, editorial **landing-style product page**: a calm 3D pack shot at the top, then **"The perfect pour"**, a pinned 3D scene that plays as you scroll. It's plain HTML/CSS/JS, with no framework, no 3D or animation library and no web fonts. The code (HTML + CSS + JS) is 98 KB, **30 KB gzipped**, including the optional chat script. Images are WebP: per product, one cut-out glass (57–93 KB) and one photo (43–45 KB). All sizes were measured with `wc -c` / `gzip -c`.
+A **landing-style product page with real-time 3D**: a dark studio hero with the Daily Brew bottle and a glass of iced cold brew, then two pinned 3D scenes that play as you scroll, **"The perfect pour"** and **"How it's made"**, then light editorial sections. Plain HTML/CSS/JS with no framework or build step. The 3D is WebGL through **three.js** (the only library, vendored in `product_page/vendor/`, bundled down to the classes used; see its README). Every 3D model is built in code from a few profiles (no model files), and coloured and labelled from the product JSON.
 
-**Hero:** our own **3D Daily Brew bottle** (`bottle.js`: CSS faces forming real cylinders, with a bold label drawn from `theme.label_text`) turns slowly beside the served glass (the product photo with its background removed). Light crosses the glass now and then. On scroll, each layer leaves at its own speed (word slowest, glass, bottle nearest), and the pointer tilts the stage slightly.
+Sizes, measured with `wc -c` / `gzip -c`: page code (HTML + CSS + JS, including the optional chat) 116 KB, **35 KB gzipped**; three.js bundle 544 KB, **139 KB gzipped**, loaded lazily after the text is on screen. Photos are WebP (43–45 KB each).
 
-**"The perfect pour" (`scene.js`), driven by scroll.** The section is 4.3 screens tall and its frame stays pinned while you scroll through it:
-1. **Ice:** five 3D ice cubes fall into an empty 3D glass with gravity, tumbling, and land stacked.
-2. **Cold brew:** the bottle lifts, arcs over and tips; a glossy stream pours and the coffee rises around the ice.
-3. **Cold milk:** a milk stream pours in, cream clouds swirl through the coffee and it turns to latte colour. The ratio is 1:1, as the product's serving steps say.
-4. **Enjoy:** the bottle is set back down beside the finished latte.
+**Hero (`gl.js`, `createHeroWorld`):** the bottle stands beside a heavy tumbler of black cold brew. Ice floats in it, condensation beads on the glass, and the label is drawn from `theme.label` / `theme.label_text` and the pack size. The set turns slowly under studio light (a light sweep crosses the glass), and a mouse steers it a little. The giant product word sits behind the glass. Without WebGL the hero shows the pack image instead.
 
-The camera orbits the glass throughout, so the ice and bottle move in real depth. The glass, liquid, clouds and ice are CSS 3D planes: a 40-face cylinder with smooth per-face shading, clear in the middle and bright at the edges like real glass. The step captions come from the product JSON (`how_to_serve`), and the liquid colour comes from `theme.liquid`. The timing is one pure function, `pourScene(t)` in `logic.js`, which is unit-tested: all ice lands before the pour, the glass only fills, it ends 1:1, and the bottle stands back up.
+**"The perfect pour" (`createPourWorld`, timeline `pourScene(t)` in `logic.js`).** The section is 4.2 screens tall and pinned while you scroll through it:
+1. **Ice:** five ice cubes (rounded, with a cloudy core like freezer ice) fall and tumble into the glass.
+2. **Cold brew:** the bottle (its cap already off, lying on the table) lifts, arcs over and tips. Cold brew pours from its lip, ripples spread where it lands, the level rises and the ice floats up with it. The liquid inside the bottle stays level as it tips and runs out.
+3. **Cold milk:** milk pours in, cream clouds swirl through the coffee and it turns latte-coloured. The ratio is 1:1, as the product's serving steps say.
+4. **Enjoy:** the bottle is set back down and the camera settles close on the finished latte.
+
+**"How it's made" (`createBrewWorld`, timeline `brewScene(t)`).** A glass steeping jar on a stone block, with a tap, a paper filter and the bottle below:
+1. **Beans:** 64 coffee beans (each with its crease) pour into the jar and pile up.
+2. **Cold water** fills the jar.
+3. **Steep:** colour leaves the beans and the water turns to cold brew, while a counter runs from 00 to **16 h**. The hours are read from the product's `highlights`, not hard-coded.
+4. **Bottled:** the camera pulls back, cold brew runs from the tap through the filter into the bottle, the filter lifts away and the cap twists on. The grounds stay in the jar.
+
+Every caption comes from the product JSON: the ingredients, the steep benefit, the serving steps, "0 g added sugar", and the bottle volume parsed from `size`. For Hazelnut, step 4 says "with natural hazelnut flavour". The section is left out if the data doesn't say how long it steeps. Both timelines are pure functions with unit tests: the order of steps, values only move forward, the 1:1 ratio, and the steep is finished before bottling.
 
 **Smoothness:**
-- The scene follows the scroll with light inertia (frame-rate-independent smoothing) instead of jumping with each wheel notch. The page's own native scrolling is never taken over.
-- The animation loop runs only while the section is near the screen, and stops once it catches up.
-- Everything moves with `transform`, so nothing triggers layout.
-- Sections below the fold use `content-visibility: auto`.
-- All scripts are preloaded in parallel (`modulepreload`).
-- Measured with `node tests/scroll_perf.mjs` (whole page, headless Chrome at 2× pixel density): median and 95th-percentile frame time are 16.7 ms (60 fps) at both 390 px and 1440 px, with 0 frames over 33 ms. See `product_page/tests/scroll_perf_results.md`. This is headless Chrome on a laptop, not a phone.
+- The scroll scenes follow the scroll with light inertia (frame-rate-independent smoothing) and never take over native scrolling.
+- Each scene renders only while it is on screen and something changes, and its frame loop stops once it has caught up.
+- The scenes are built in idle time right after load, so shader compilation never lands mid-scroll. Building them on approach cost 5 slow frames; building them in idle time cut that to 1.
+- Glass is drawn as reflections only (opacity rises with brightness and at grazing angles), in a single pass with no costly transmission pass.
+- Pixel ratio is capped (1.75 on phones).
+- Measured with `node tests/scroll_perf.mjs` (whole page, all 3 scenes running, headless Chrome on an Apple M1 GPU at 2× pixel density): median and p99 frame time 16.7–16.8 ms (60 fps) at both 390 px and 1440 px, with 1 frame over 33 ms in each run. See `product_page/tests/scroll_perf_results.md`. That is a laptop, not a phone.
 
 **Scroll parallax on the other sections:** headings drift slower than content, photos slide inside their frames, the ingredient words move at two depths, step numbers float, the facts strip slides sideways and the closing photo rises. `effects.js` writes one number per visible section (`--p`, -1 to 1) at most once per frame.
 
 **Opening animation (once per visit):** a dark "Daily Brew" curtain lifts, the giant product word (`theme.hero_word`) rises letter by letter, then the hero fades up.
 
-**Background removal:** the drink photo's background was removed on-device with Apple's Vision framework (`VNGenerateForegroundInstanceMaskRequest`, macOS 14; a one-off asset step, no project dependency).
-
-**Reduced motion:** with `prefers-reduced-motion` there is no curtain, spin or parallax. The pour section becomes a normal list of the four steps with the finished latte beside them.
+**Reduced motion:** with `prefers-reduced-motion` there is no curtain, turntable, parallax or pinned scroll. Each story becomes a normal list of its four steps beside one still 3D frame of the finished result. **Without WebGL** the stories are the same step lists, and the hero shows the pack image.
 
 **Sections (everything from `products/<slug>.json`):**
 - **Hero:** name, tagline, rating, **fact pills** from `highlights` (each is a fact from our data: ~150 mg caffeine per bottle (KB kb-005), 16 h steep (benefits), 0 g added sugar (benefits)), price and MRP with discount %, and Add to cart.
@@ -260,23 +266,23 @@ The camera orbits the glass throughout, so the ice and bottle move in real depth
 - **"Why you'll love it" bento grid:** a large photo tile with the tagline, the 3 benefits as tiles that tilt under the pointer, and a dark rating tile that links to the reviews.
 - **"Just 2 ingredients."** in big type, **how to serve** as numbered steps, **reviews** (score, rating breakdown, and a strip that glides sideways and pauses on hover or keyboard focus), **FAQs** (`<details>`), and a closing **"Ready to brew?"** band with the photo, price and a second Add to cart.
 - **Sticky buy bar** once the hero button scrolls away; **offer banner** with tap-to-copy code.
-- **Per-product theme from JSON:** Classic and Hazelnut get their own word, photo, label and accent colour from the same template.
+- **Per-product theme from JSON:** Classic and Hazelnut get their own word, photo, 3D bottle label and accent colour from the same template.
 - **Ask Brew Buddy** (when run with `python brewbuddy/server.py`): the Part B assistant as a chat on the page. On phones it opens from the buy bar's "Ask" button, so nothing floats over the content.
 
-**Photos:** two free photos from Unsplash (Unsplash License: free for commercial use, no permission needed), used as-is in the bento and closing band and as background-removed cut-outs (`photo.cutout`) in the hero. They're credited in each product's JSON (`photo.credit`, `photo.credit_url`) and in the page footer: [Classic: Yazid N](https://unsplash.com/photos/a-cold-brew-coffee-with-ice-in-a-glass-MxVNVFI_q2A), [Hazelnut: Isabela Kronemberger](https://unsplash.com/photos/FEZ3LXJ9uAY). They're stored locally as WebP (no hot-linking). A product without a `photo` gets a warm gradient arch instead, and one without a `cutout` shows the framed photo in the film.
+**Photos:** two free photos from Unsplash (Unsplash License: free for commercial use, no permission needed), used in the bento and closing band. They're credited in each product's JSON (`photo.credit`, `photo.credit_url`) and in the page footer: [Classic: Yazid N](https://unsplash.com/photos/a-cold-brew-coffee-with-ice-in-a-glass-MxVNVFI_q2A), [Hazelnut: Isabela Kronemberger](https://unsplash.com/photos/FEZ3LXJ9uAY). They're stored locally as WebP (no hot-linking). A product without a `photo` gets a warm gradient arch instead.
 
-The visual direction came from a Dribbble hero shot and reference photos the client liked: bold type behind the drink, a bottle pouring cold brew over ice, and an amber bottle with a bold label. I used the *ideas* with our own 3D bottle, data, layout and licensed photos. None of the reference images is in the repo; they belong to other brands and sites.
+The visual direction came from a Dribbble hero shot and reference photos the client liked: bold type behind the drink, a bottle pouring cold brew over ice, and an amber bottle with a bold label. I used the *ideas* with our own 3D models, data, layout and licensed photos. None of the reference images is in the repo; they belong to other brands and sites.
 
 **Requirements and how they're met:**
-- **One template, two products:** `?product=classic-cold-brew` and `?product=hazelnut-cold-brew` render from the same `index.html` + `app.js`. Nothing about a product is in the HTML (the bottle label is drawn from JSON too).
+- **One template, two products:** `?product=classic-cold-brew` and `?product=hazelnut-cold-brew` render from the same `index.html` + `app.js`. Nothing about a product is in the HTML (the 3D bottle's label and liquid colour come from JSON too).
 - **Offer banner** from `product_page/config/offers.json`: whole days in **IST**, inclusive. "Today" is computed in Asia/Kolkata whatever the visitor's own time zone (tested: 20:00 UTC on 31 Dec is already 1 Jan in India). `?now=YYYY-MM-DD` overrides the date for demos. Offers target all products (`"*"`) or specific slugs.
-- **Validation:** a missing or invalid field shows a clear error naming it and saying what's expected (e.g. `Missing field "faqs".`, or for an empty alt text: `Field "image" has an invalid value (expected an object with non-empty "src" and "alt" ...)`) instead of a broken page. A bad product link shows a plain "couldn't find this product" message (details go to the console, not the customer). `theme`, `highlights` and `photo` are optional but validated if present (hex colours; short pill text; the photo and its cut-out must be local files in `images/`, with alt text and an https credit link). A broken offers file only hides the banner, and an offer with a malformed or impossible date (`2026-12-1`, `2026-02-30`, end before start) is ignored instead of being compared wrongly as text.
+- **Validation:** a missing or invalid field shows a clear error naming it and saying what's expected (e.g. `Missing field "faqs".`, or for an empty alt text: `Field "image" has an invalid value (expected an object with non-empty "src" and "alt" ...)`) instead of a broken page. A bad product link shows a plain "couldn't find this product" message (details go to the console, not the customer). `theme`, `highlights` and `photo` are optional but validated if present (hex colours; short pill text; the photo must be a local file in `images/`, with alt text and an https credit link). A broken offers file only hides the banner, and an offer with a malformed or impossible date (`2026-12-1`, `2026-02-30`, end before start) is ignored instead of being compared wrongly as text.
 - **Honest numbers on the page:** discount % and stars round **down** (9.09% → 9%, 4.5 → 4 stars); the average rating is computed from the reviews.
-- **Safety:** all JSON text goes in via `textContent`, never `innerHTML`; label text is XML-escaped before going into the SVG; `?product=` only accepts `[a-z0-9-]`.
-- **Performance:** per frame, JS only writes CSS variables (at most once per animation frame); CSS turns them into `transform`/`opacity`, which don't trigger layout. The film, the bottle's spin, the drifting beans and the sideways strips pause when off screen.
-- **Accessibility:** **`prefers-reduced-motion` switches all motion off** (no curtain, no spin, no parallax, no pinned scroll scene: still pictures; the gliding review strip becomes a normal sideways-scrolling list). Semantic landmarks, one `h1`, labelled sections, decorative 3D marked `aria-hidden` with the product's alt text on its container, keyboard-reachable FAQs and review strip (focus pauses it; repeated cards in the loop are `aria-hidden`, so each review is read once), hidden buy bar is `inert`, visible focus ring, colours chosen for WCAG AA contrast (ratios noted in `styles.css`; not yet verified with an automated tool).
+- **Safety:** all JSON text goes in via `textContent`, never `innerHTML`; the 3D label is drawn onto a canvas (text, never markup); `?product=` only accepts `[a-z0-9-]`.
+- **Performance:** outside the 3D canvases, JS only writes CSS variables per frame (at most once per animation frame), and CSS turns them into `transform`/`opacity`, which don't trigger layout. The 3D scenes and the sideways strips pause when off screen.
+- **Accessibility:** **`prefers-reduced-motion` switches all motion off** (no curtain, no turntable, no parallax, no pinned scroll scenes: step lists with still 3D frames; the gliding review strip becomes a normal sideways-scrolling list). Semantic landmarks, one `h1`, labelled sections, 3D canvases marked `aria-hidden`, with the product's alt text on the hero's container and every scene step written out as text, keyboard-reachable FAQs and review strip (focus pauses it; repeated cards in the loop are `aria-hidden`, so each review is read once), hidden buy bar is `inert`, visible focus ring, colours chosen for WCAG AA contrast (ratios noted in `styles.css`; not yet verified with an automated tool).
 - **Mobile-first, verified at 375px:** `tests/check_mobile.mjs` drives headless Chrome with a real 375px viewport and checks no horizontal overflow plus correct banner visibility for 5 cases. It caught a real bug in the redesign: the 3-review strip stretched the page to 489px wide until the page grid got `minmax(0, 1fr)`. (`chrome --window-size=375` isn't enough: headless Chrome clamps windows to ≥500px.)
-- **Tests:** `npm test` (19: validation, pricing, offer dates and IST, malformed offer dates, optional fields incl. photo rules, every product photo exists, the pour-scene timeline, helpers) + `node tests/check_mobile.mjs` + `node tests/scroll_perf.mjs`.
+- **Tests:** `npm test` (21: validation, pricing, offer dates and IST, malformed offer dates, optional fields incl. photo rules, every product photo exists, both 3D timelines, steep hours and bottle volume from the data, helpers) + `node tests/check_mobile.mjs` + `node tests/scroll_perf.mjs`.
 
 ### Releasing safely on a live store
 1. **Preview first:** deploy to an unpublished preview theme / staging URL (e.g. a Shopify preview theme). Share the preview link for sign-off; never edit the live theme directly.

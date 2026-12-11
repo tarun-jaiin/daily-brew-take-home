@@ -87,8 +87,28 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(4.5rem, 
 @keyframes fade-up { from { translate: 0 26px; opacity: 0; } }
 @keyframes fade-in { from { opacity: 0; } }
 
-/* ---------- hero: giant word far back, the pour film in front ---------- */
-.hero { position: relative; overflow: clip; display: grid; gap: 1.4rem; padding: .25rem 1.25rem 1rem; }
+/* ---------- dark studio: header, hero and the two 3D scroll stories ----------
+   The 3D is lit like a product shoot, which reads best on a deep espresso backdrop. Inside these areas the
+   colour variables flip (cream text on dark), so every component below works unchanged.
+   Contrast: cream #f4ece2 on #120c08 ~16:1; muted (66% cream) ~8:1. */
+.site-header, .hero, .story {
+  --ink: #f4ece2; --muted: rgba(244, 236, 226, .66); --line: rgba(244, 236, 226, .14); --surface: rgba(255, 255, 255, .06);
+  --accent-ink: color-mix(in srgb, var(--accent) 78%, #fff);
+  color: var(--ink); background: var(--studio);
+}
+:root { --studio: #120c08; }
+.hero, .story { position: relative; }
+.hero .buy { color: #1d1510; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); }
+.hero .discount { background: rgba(255, 255, 255, .1); color: var(--ink); }
+.hero .highlight { box-shadow: none; border: 1px solid var(--line); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.gl { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s var(--ease); }
+.gl-ready .gl { opacity: 1; }
+
+/* ---------- hero: giant word far back, the 3D set in front ---------- */
+.hero {
+  overflow: clip; display: grid; gap: 1.4rem; padding: .25rem 1.25rem 2.5rem;
+  background: radial-gradient(90% 55% at 50% 58%, #3b2415, transparent 72%), var(--studio);
+}
 .hero-word {
   position: absolute; left: 0; right: 0; top: .1rem; z-index: 0; margin: 0; text-align: center; white-space: nowrap; pointer-events: none;
   font-weight: 250; letter-spacing: -.055em; line-height: .9; font-size: clamp(3.4rem, 20vw, 15rem); color: var(--ink);
@@ -96,106 +116,61 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(4.5rem, 
   transition: transform .6s var(--ease);
 }
 .hero-word span { display: inline-block; white-space: pre; animation: letter-up .9s var(--ease) both; animation-delay: calc(var(--intro) + var(--k) * 45ms); }
+.hero-word span {                              /* fades toward the bottom, so the 3D set stands in front of it */
+  background: linear-gradient(180deg, #f4ece2 25%, rgba(244, 236, 226, .1) 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.hero-gl {
+  position: relative; z-index: 1; justify-self: center; width: min(100%, 420px); aspect-ratio: 4 / 5;
+  margin-top: calc(clamp(3.4rem, 20vw, 15rem) * .5);
+  transform: translate3d(0, calc(var(--sy, 0) * -.08px), 0);
+  animation: fade-up 1s var(--ease) both calc(var(--intro) + .2s);
+}
+.hero-glow {
+  position: absolute; left: 50%; top: 55%; width: 120%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--glow) 26%, transparent), color-mix(in srgb, var(--glow) 6%, transparent) 60%, transparent);
+}
+.hero-fallback { position: absolute; left: 10%; top: 15%; width: 80%; height: 70%; object-fit: contain; transition: opacity .6s var(--ease); }
+.hero.gl-ready .hero-fallback { opacity: 0; }
 
-/* ---------- hero pack shot: our 3D bottle beside the served glass ----------
-   Calm on purpose: the bottle turns slowly and light crosses the glass now and then. On scroll each layer
-   leaves at its own speed (--sy, px, from effects.js): word slowest, glass, then the bottle nearest. */
-.film { position: relative; z-index: 1; justify-self: center; width: min(100%, 380px); margin-top: calc(clamp(3.4rem, 20vw, 15rem) * .58);
-  perspective: 1200px; animation: fade-up 1s var(--ease) both calc(var(--intro) + .2s); }
-.film-glow {
-  position: absolute; left: 50%; top: 48%; width: 115%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--glow) 30%, transparent), color-mix(in srgb, var(--glow) 8%, transparent) 60%, transparent);
-  transform: translate3d(0, calc(var(--sy, 0) * .1px), 0);
-}
-.stage {
-  --bs: .95; position: relative; width: 100%; aspect-ratio: 4 / 5; container-type: size;
-  transform: rotateY(calc(var(--mx, 0) * 6deg)) rotateX(calc(var(--my, 0) * -4deg)); transition: transform .6s var(--ease);
-}
-.film.paused * { animation-play-state: paused !important; }
-.floor {
-  position: absolute; left: 8cqw; right: 2cqw; bottom: 3cqh; height: 6cqh; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(40, 22, 10, .22), transparent);
-}
-.rig {                                           /* bottle standing on the floor to the right of the glass */
-  --s: .8; --h: calc(300px * var(--bs));
-  position: absolute; left: 0; top: 0; z-index: 3; width: calc(140px * var(--bs)); height: var(--h);
-  translate: calc(80cqw - 50%) calc(95cqh - var(--h) * (var(--s) * .953 + .047)); scale: var(--s); transform-origin: 50% 4.7%;
-  transform: translate3d(0, calc(var(--sy, 0) * -.16px), 0);
-}
-.bottle-pos .bottle3d { --scale: var(--bs); transform-origin: top left; }
-.film .bottle-tilt { transform: rotateX(calc(var(--my, 0) * -6deg)) rotateY(calc(var(--mx, 0) * 12deg)); }
-.film .bottle-shadow, .pour .bottle-shadow { display: none; }
-.glass-wrap {
-  position: absolute; z-index: 2; left: 36cqw; bottom: 5cqh; height: 52cqh; aspect-ratio: .8; translate: -50% 0;
-  transform: translate3d(0, calc(var(--sy, 0) * -.07px), 0);
-}
-.glass { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
-.glass-fx { position: absolute; inset: 0; pointer-events: none; -webkit-mask: var(--cut) bottom / contain no-repeat; mask: var(--cut) bottom / contain no-repeat; }
-.sheen {
-  position: absolute; inset: 0;
-  background: linear-gradient(100deg, transparent 38%, rgba(255, 255, 255, .5) 48%, rgba(255, 255, 255, .1) 54%, transparent 62%) no-repeat;
-  background-size: 300% 100%; background-position: 110% 0; animation: sheen 7s var(--ease) calc(var(--intro) + 1.4s) infinite;
-}
-@keyframes sheen { 0% { background-position: 110% 0; } 22%, 100% { background-position: -10% 0; } }
-.glass-arch { position: absolute; inset: 0; }    /* fallback when a product has no cut-out */
-
-/* ---------- "The perfect pour": a pinned, scroll-driven 3D scene (scene.js builds it, effects.js drives it) ----------
+/* ---------- scroll stories ("The perfect pour", "How it's made") ----------
    The section is tall; its inner frame sticks to the screen while you scroll through it, and the scroll
-   position plays the scene: ice drops, the bottle pours, milk clouds in, the camera orbits. */
-.pour { position: relative; height: 430svh; margin-top: 2.5rem; }
-.pour-pin {
+   position plays the 3D scene (gl.js draws it, effects.js maps scroll to time). */
+.story { height: 420svh; }
+.story.brew { height: 400svh; }
+.hero + .story { margin-top: calc(-1 * clamp(4.5rem, 13vw, 8rem)); }       /* one continuous dark studio under the hero */
+.story-pin {
   position: sticky; top: 0; height: 100svh; overflow: clip; display: grid; grid-template-rows: auto minmax(0, 1fr);
   padding: 1.4rem 1.25rem 104px; max-width: 1180px; margin: 0 auto;           /* bottom: room for the sticky buy bar */
 }
-.pour-word {
-  position: absolute; left: 0; right: 0; top: 34%; z-index: 0; margin: 0; text-align: center; white-space: nowrap; pointer-events: none;
+.story-word {
+  position: absolute; left: 0; right: 0; top: 36%; z-index: 0; margin: 0; text-align: center; white-space: nowrap; pointer-events: none;
   font-size: clamp(8rem, 46vw, 30rem); font-weight: 250; letter-spacing: -.06em; line-height: .8;
-  color: color-mix(in srgb, var(--ink) 7%, transparent); will-change: transform;
+  color: rgba(244, 236, 226, .045); will-change: transform;
 }
-.pour-copy { position: relative; z-index: 2; display: grid; gap: .3rem; }
-.pour-copy h2 { margin: 0 0 .6rem; }
-.pour-steps { list-style: none; margin: 0; padding: 0; display: grid; }
-.pour-step {
+.story-copy { position: relative; z-index: 2; display: grid; gap: .3rem; }
+.story-copy h2 { margin: 0 0 .6rem; }
+.story-steps { list-style: none; margin: 0; padding: 0; display: grid; }
+.story-step {
   grid-area: 1 / 1; display: grid; grid-template-columns: auto 1fr; column-gap: .7rem; align-items: baseline;
   opacity: 0; translate: 0 10px; transition: opacity .45s var(--ease), translate .45s var(--ease);
 }
-.pour-step.on { opacity: 1; translate: 0 0; }
-.pour-num { grid-row: span 2; font-size: 2rem; font-weight: 250; letter-spacing: -.04em; line-height: 1; color: var(--accent-ink); }
-.pour-step strong { font-size: 1.1rem; letter-spacing: -.01em; }
-.pour-step p { margin: 0; color: var(--muted); font-size: .95rem; min-height: 2.9em; }
-.pour-progress { height: 2px; margin-top: .7rem; background: var(--line); border-radius: 2px; overflow: hidden; }
-.pour-progress span { display: block; height: 100%; background: var(--ink); transform-origin: left; transform: scaleX(0); }
-
-.pour-stage { --gs: .9; position: relative; z-index: 1; min-height: 0; overflow: clip; }
-.cam { position: absolute; inset: 0; perspective: 1100px; perspective-origin: 50% 30%; }
-.scene3, .g3, .liquid3, .clouds3, .ice3, .stream3, .rig3 { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; }
-.scene3 { left: calc(50% - 80px * var(--gs)); top: calc(100% - 46px); will-change: transform; }
-.p3 { position: absolute; left: 0; top: 0; }
-.contact3 { border-radius: 50%; background: radial-gradient(closest-side, rgba(35, 20, 10, .38), rgba(35, 20, 10, .12) 60%, transparent); }
-.floor3 { border-radius: 50%; background: radial-gradient(closest-side, rgba(40, 22, 10, .3), rgba(40, 22, 10, .1) 50%, transparent); }
-.glass-base { background: rgba(236, 243, 246, calc(.22 + .4 * var(--e))); }
-.glass-floor { border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .3), rgba(215, 228, 234, .5) 72%, rgba(255, 255, 255, .8)); }
-.glass-inner { border-radius: 50%; background: radial-gradient(circle at 40% 40%, rgba(255, 255, 255, .35), rgba(205, 222, 230, .2)); }
-.glass-rim { border-radius: 50%; border: 2.5px solid rgba(255, 255, 255, .92); box-shadow: inset 0 0 0 1px rgba(140, 160, 170, .3), 0 0 0 1px rgba(140, 160, 170, .25); }
-.pour-stage { --liq: color-mix(in srgb, var(--coffee), #caa27c calc(var(--milk, 0) * 82%)); }   /* black cold brew -> iced latte */
-.liq-wall { background-color: var(--liq); }
-.liq-top { border-radius: 50%; background: radial-gradient(circle at 42% 38%, color-mix(in srgb, var(--liq), #fff 22%), var(--liq) 62%, color-mix(in srgb, var(--liq), #000 22%)); }
-.cloud {
-  background-image: radial-gradient(46px 30px at 30% 38%, rgba(250, 243, 233, .9), transparent),
-    radial-gradient(34px 46px at 72% 68%, rgba(250, 243, 233, .8), transparent), radial-gradient(26px 20px at 52% 14%, rgba(250, 243, 233, .85), transparent);
-  background-size: 130px 170px;
+.story-step.on { opacity: 1; translate: 0 0; }
+.story-num { grid-row: span 2; font-size: 2rem; font-weight: 250; letter-spacing: -.04em; line-height: 1; color: var(--accent-ink); }
+.story-step strong { font-size: 1.1rem; letter-spacing: -.01em; }
+.story-step p { margin: 0; color: var(--muted); font-size: .95rem; min-height: 2.9em; }
+.story-progress { height: 2px; margin-top: .7rem; background: var(--line); border-radius: 2px; overflow: hidden; }
+.story-progress span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+.story-stage { position: relative; z-index: 1; min-height: 0; }
+.story-stage::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 20%; bottom: 0; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--glow) 20%, transparent), transparent);
 }
-.ice-face {
-  border-radius: 7px; border: 1px solid rgba(255, 255, 255, .8);
-  background: linear-gradient(135deg, rgba(255, 255, 255, .78), rgba(212, 230, 238, .32) 55%, rgba(255, 255, 255, .55));
-  box-shadow: inset 0 0 12px rgba(255, 255, 255, .55);
+.story-clock {
+  position: absolute; right: 0; top: .4rem; z-index: 2; margin: 0; font-size: clamp(2.6rem, 11vw, 4.6rem); font-weight: 250;
+  letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; opacity: 0; transition: opacity .5s var(--ease);
 }
-.col { width: 12px; height: 100px; margin-left: -6px; }
-.coffee-stream .col { background: linear-gradient(90deg, color-mix(in srgb, var(--coffee) 85%, #000), color-mix(in srgb, var(--coffee) 55%, #c98a4b) 42%, #f0c895 50%, color-mix(in srgb, var(--coffee) 60%, #b8763a) 58%, color-mix(in srgb, var(--coffee) 85%, #000)); }
-.milk-stream .col { width: 10px; margin-left: -5px; background: linear-gradient(90deg, #d8cdbf, #fffaf2 44%, #fff 52%, #e6ddd1); }
-.bottle-pos3 { position: absolute; left: -70px; top: -14px; }
-.pour .bottle-spin { animation: none; }
-.pour .bottle-tilt { transform: none; transition: none; }
+.story-clock small { font-size: .32em; letter-spacing: .02em; color: var(--muted); }
+.brew[data-step="2"] .story-clock { opacity: 1; }
 
 /* ---------- scroll parallax for the sections below the hero ----------
    effects.js writes --p on each section: -1 when it is entering at the bottom of the screen, 0 at the centre,
@@ -256,41 +231,6 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(4.5rem, 
 @property --my { syntax: "<number>"; inherits: true; initial-value: 0; }
 @keyframes sway { 0% { --mx: -.6; --my: -.25; } 100% { --mx: .6; --my: .3; } }
 @media (pointer: coarse) { .hero { animation: sway 6s ease-in-out calc(var(--intro) + 1.6s) infinite alternate; } }
-
-/* ---------- 3D bottle (built by bottle.js) ---------- */
-.bottle3d {
-  --liq: color-mix(in srgb, var(--liquid) calc(var(--brew, 1) * 100%), rgba(150, 178, 192, .38));
-  position: relative; width: 140px; height: 300px; flex: none; perspective: 1000px;
-  transform: scale(var(--scale, 1)); transform-origin: top center;
-}
-.bottle-tilt {
-  position: absolute; inset: 0; transform-style: preserve-3d;
-  transform: rotateX(calc(var(--my, 0) * -9deg)) rotateY(calc(var(--mx, 0) * 18deg)) rotateZ(-4deg);
-  transition: transform .6s var(--ease);
-}
-.bottle-anchor { position: absolute; left: 50%; top: 14px; transform-style: preserve-3d; }
-.bottle-spin { position: absolute; left: 0; top: 0; transform-style: preserve-3d; animation: spin 18s linear infinite; }
-.paused .bottle-spin { animation-play-state: paused; }
-@keyframes spin { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
-.face { position: absolute; left: 0; backface-visibility: hidden; }
-.face.cap { background: repeating-linear-gradient(90deg, #1a110c 0 3px, #33231a 3px 5px); }
-.cap-top { position: absolute; left: 0; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #4a3628, #140c08); transform: rotateX(90deg); }
-.face.neck { background: rgba(70, 45, 30, .16); }
-.face.shoulder { background-color: var(--liquid); background: var(--liq); }
-.face.body {
-  background-color: var(--liquid);
-  background: linear-gradient(to bottom, rgba(70, 45, 30, .16) 0 5%, var(--liq) 5%);
-}
-.band { position: absolute; left: 0; right: 0; top: 24%; }
-.gloss {
-  position: absolute; left: 0; transform: translateZ(80px); pointer-events: none; border-radius: 10px 10px 16px 16px;
-  background: linear-gradient(90deg, rgba(0, 0, 0, .5) 0%, rgba(0, 0, 0, 0) 14%, rgba(255, 244, 228, .38) 22%,
-    rgba(255, 244, 228, .06) 30%, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, .55) 100%);
-}
-.bottle-shadow {
-  position: absolute; left: 50%; bottom: -8px; width: 170px; height: 30px; margin-left: -85px;
-  background: radial-gradient(closest-side, rgba(60, 35, 15, .32), transparent); filter: blur(4px);
-}
 
 /* ---------- sections ---------- */
 /* Sections below the fold skip layout and paint until they come near the screen (faster first load, lighter scrolling). */
@@ -442,16 +382,15 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(4.5rem, 
     padding: 1rem 5vw 2rem; min-height: min(92svh, 880px);
   }
   .hero-word { font-size: clamp(6rem, 17vw, 16rem); top: .5rem; }
-  .film { grid-column: 2; grid-row: 1; width: min(100%, 440px, 62svh); align-self: start; margin-top: calc(clamp(6rem, 17vw, 16rem) * .45); }
-  .stage { --bs: 1.12; }
-  .pour-pin { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); grid-template-rows: minmax(0, 1fr); column-gap: 3vw; padding: 2rem 5vw 96px; }
-  .pour-copy { align-self: center; }
-  .pour-steps { gap: 1.1rem; margin-top: 1rem; }
-  .pour-step { grid-area: auto; opacity: .32; translate: 0 0; }
-  .pour-step.on { opacity: 1; }
-  .pour-step p { min-height: 0; }
-  .pour-stage { --gs: 1.18; }
-  .pour-word { left: 42%; text-align: left; }
+  .hero-gl { grid-column: 2; grid-row: 1; width: min(100%, 520px, 64svh); align-self: start; margin-top: calc(clamp(6rem, 17vw, 16rem) * .4); }
+  .story-pin { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); grid-template-rows: minmax(0, 1fr); column-gap: 3vw; padding: 2rem 5vw 96px; }
+  .story-copy { align-self: center; }
+  .story-steps { gap: 1.1rem; margin-top: 1rem; }
+  .story-step { grid-area: auto; opacity: .32; translate: 0 0; }
+  .story-step.on { opacity: 1; }
+  .story-step p { min-height: 0; }
+  .story-word { left: 40%; text-align: left; }
+  .story-clock { top: 12%; }
   .hero-copy { grid-column: 1; grid-row: 1; align-self: end; text-align: left; justify-self: start; padding-bottom: 2rem; }
   .tagline { margin-inline: 0; }
   .hero-side { grid-column: 3; grid-row: 1; align-self: end; padding-bottom: 2rem; }
@@ -478,13 +417,12 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(4.5rem, 
   *, *::before, *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
 }
-.reduce-motion .bottle-spin { animation: none; transform: rotateY(-25deg); }
-.reduce-motion .glass-fx { display: none; }
-.reduce-motion .pour { height: auto; }
-.reduce-motion .pour-pin { position: relative; height: auto; }
-.reduce-motion .pour-stage { height: 460px; }
-.reduce-motion .pour-step { grid-area: auto; margin-bottom: .6rem; }
-.reduce-motion .pour-progress { display: none; }
+.reduce-motion .story, .story.no-gl { height: auto; }
+.reduce-motion .story-pin, .no-gl .story-pin { position: relative; height: auto; }
+.reduce-motion .story-stage { height: 460px; }
+.no-gl .story-stage { display: none; }
+.reduce-motion .story-step, .no-gl .story-step { grid-area: auto; opacity: 1; translate: 0 0; margin-bottom: .6rem; }
+.reduce-motion .story-progress, .no-gl .story-progress, .reduce-motion .story-clock { display: none; }
 .reduce-motion .review-strip { overflow-x: auto; -webkit-mask-image: none; mask-image: none; padding-inline: 1.25rem; }
 .reduce-motion .reviews.echo, .reduce-motion .reviews li[aria-hidden] { display: none; }
 

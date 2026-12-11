@@ -9,10 +9,11 @@
   <script type="module" src="app.js"></script>
   <!-- fetch the whole module graph at once instead of one import after another -->
   <link rel="modulepreload" href="logic.js">
-  <link rel="modulepreload" href="bottle.js">
-  <link rel="modulepreload" href="scene.js">
   <link rel="modulepreload" href="effects.js">
   <link rel="modulepreload" href="chat.js">
+  <!-- the 3D is imported lazily by effects.js; start fetching it now so the hero is ready sooner -->
+  <link rel="modulepreload" href="gl.js">
+  <link rel="modulepreload" href="vendor/three.js">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to product</a>

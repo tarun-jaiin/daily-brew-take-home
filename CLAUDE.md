@@ -68,5 +68,5 @@ npm test                                         # in product_page/
 2. **Never invent or estimate numbers in the README.** Every number (tokens, cost, latency, scores) must come from an actual run whose output is saved in the repo. If a number isn't measured yet, leave it as TODO.
 3. **Keep `baseline.py` as given; only implement `call_llm`.** Do not change its prompt, KB loading or output format — it is the comparison point.
 4. **Prefer simple, explainable solutions over fancy ones.** Every choice must be justifiable in one or two sentences.
-5. **Ask before adding any new dependency.** Current allowed deps are in `requirements.txt`. Part A (Node) and Part C (stdlib http.server + sqlite3) deliberately use none.
+5. **Ask before adding any new dependency.** Current allowed deps are in `requirements.txt`. Part C (stdlib http.server + sqlite3) uses none. Part A has no npm dependencies; its one library, three.js (approved by the user 2026-12-11 for the WebGL scenes), is vendored in `product_page/vendor/`.
 6. **Keep `baseline.py`'s answer()/__main__ untouched**; eval code imports `baseline.answer`.

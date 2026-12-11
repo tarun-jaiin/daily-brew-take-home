@@ -1,11 +1,12 @@
-// Motion layer: intro curtain, layered hero parallax (pointer + scroll), scroll parallax on sections, card tilt, reveal-on-scroll,
-// pausing off-screen loops, sticky buy bar. The intro itself is pure CSS (keyframes on first paint).
+// Motion layer: lazy-loads the WebGL scenes (gl.js) and drives them (hero turntable, scroll stories), plus the intro
+// curtain, hero parallax, scroll parallax on sections, card tilt, reveal-on-scroll, pausing off-screen loops and the
+// sticky buy bar. The intro itself is pure CSS (keyframes on first paint).
 // Rules that keep it fast and kind:
-// - Only CSS custom properties are written per frame; CSS turns them into transform/opacity
-//   (GPU-friendly, no layout). One requestAnimationFrame per frame at most.
+// - Outside the canvases only CSS custom properties and transforms are written per frame (GPU-friendly, no layout).
+// - A 3D world renders only while it is on screen and something changes; it is created only when it comes near.
 // - Everything is skipped when the visitor prefers reduced motion: the page is still complete.
 // - The page works without this file; it only adds motion.
-import { pourScene } from "./logic.js";
+import { brewScene, pourScene } from "./logic.js";
 
 export const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const finePointer = window.matchMedia("(pointer: fine)").matches;
@@ -84,51 +85,111 @@ function initScrollParallax(sections) {
   window.addEventListener("resize", update, { passive: true });
 }
 
-/** "The perfect pour": scroll position through the pinned section -> progress 0..1 -> scene.render().
- *  The scene follows the scroll with a little inertia (exponential smoothing, frame-rate independent), so it
- *  glides instead of stepping with each wheel notch, without taking over the page's own native scrolling.
- *  The loop only runs while the section is near the screen and stops as soon as it has caught up. */
-function initPour(section) {
-  const render = section.pourRender;
-  const steps = [...section.querySelectorAll(".pour-step")];
-  const bar = section.querySelector(".pour-progress span");
-  const word = section.querySelector(".pour-word");
+/** A pinned scroll story (pour, brew): scroll position through the section -> progress 0..1 -> world.render().
+ *  The scene follows the scroll with a little inertia (exponential smoothing, frame-rate independent), so it glides
+ *  instead of stepping with each wheel notch, without taking over the page's native scrolling. The frame loop only
+ *  runs while the section is near the screen, and stops once it has caught up and nothing moves on its own. */
+function initStory(section, world, timeline) {
+  const steps = [...section.querySelectorAll(".story-step")];
+  const bar = section.querySelector(".story-progress span");
+  const word = section.querySelector(".story-word");
+  const clock = section.querySelector(".story-clock span");
+  const hours = Number(section.dataset.hours ?? 0);
   let target = 0, current = 0, running = false, near = false, lastStep = -1, lastTime = 0;
   const measure = () => {
     const r = section.getBoundingClientRect();
     const travel = r.height - window.innerHeight;
     target = travel > 0 ? Math.min(1, Math.max(0, -r.top / travel)) : 1;
   };
-  const draw = (t) => {
-    render(t);
-    const step = pourScene(t).step;
-    if (step !== lastStep) { steps.forEach((li, i) => li.classList.toggle("on", i === step)); lastStep = step; }
+  const draw = (t, now) => {
+    const busy = world.render(t, now / 1000);
+    const p = timeline(t);
+    if (p.step !== lastStep) {
+      steps.forEach((li, i) => li.classList.toggle("on", i === p.step));
+      section.dataset.step = p.step;
+      lastStep = p.step;
+    }
     bar.style.transform = `scaleX(${t.toFixed(4)})`;
     word.style.transform = `translate3d(${((0.5 - t) * 34).toFixed(2)}vw,0,0)`;   // far layer drifts across
+    if (clock) clock.textContent = String(Math.round((p.steep ?? 0) * hours)).padStart(2, "0");
+    return busy;
   };
   const tick = (now) => {
     const dt = Math.min(64, now - (lastTime || now));
     lastTime = now;
     current += (target - current) * (1 - Math.pow(0.86, dt / 16.7));
     if (Math.abs(target - current) < 0.0004) current = target;
-    draw(current);
-    if (current !== target) requestAnimationFrame(tick);
+    const busy = draw(current, now);
+    if (near && (current !== target || busy)) requestAnimationFrame(tick);
     else { running = false; lastTime = 0; }
   };
   const wake = () => {
     if (!near) return;
     measure();
-    if (!running && current !== target) { running = true; requestAnimationFrame(tick); }
+    if (!running) { running = true; requestAnimationFrame(tick); }
   };
-  new IntersectionObserver((e) => { near = e[0].isIntersecting; wake(); }, { rootMargin: "50% 0px" }).observe(section);
+  new IntersectionObserver((e) => { near = e[0].isIntersecting; wake(); }, { rootMargin: "25% 0px" }).observe(section);
   window.addEventListener("scroll", wake, { passive: true });
   window.addEventListener("resize", wake, { passive: true });
   measure();
   current = target;
-  draw(current);
+  draw(current, performance.now());
 }
 
-/** Pause the bottle's spin and the sideways loops while they are off screen (saves battery). */
+/** Hero: the 3D set turns gently while on screen; a fine pointer steers it a little (smoothed). */
+function runHero(hero, world) {
+  const pointer = { x: 0, y: 0 }, aim = { x: 0, y: 0 };
+  if (finePointer) {
+    hero.addEventListener("pointermove", (e) => {
+      const r = hero.getBoundingClientRect();
+      aim.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+      aim.y = ((e.clientY - r.top) / r.height) * 2 - 1;
+    });
+    hero.addEventListener("pointerleave", () => { aim.x = 0; aim.y = 0; });
+  }
+  let visible = true, running = false;
+  const tick = (now) => {
+    pointer.x += (aim.x - pointer.x) * 0.06;
+    pointer.y += (aim.y - pointer.y) * 0.06;
+    world.render(0, now / 1000, pointer);
+    if (visible) requestAnimationFrame(tick); else running = false;
+  };
+  new IntersectionObserver((e) => {
+    visible = e[0].isIntersecting;
+    if (visible && !running) { running = true; requestAnimationFrame(tick); }
+  }).observe(hero);
+}
+
+/** Load the 3D lazily (the page text is already on screen) and start each world.
+ *  Anything that fails (no WebGL, old browser) leaves that section in its text-only form (.no-gl). */
+async function initGL(root, { theme, volume }) {
+  const canvases = [...root.querySelectorAll("canvas[data-world]")];
+  const host = (c) => c.closest(".hero, .story");
+  let gl;
+  try { gl = await import("./gl.js"); }
+  catch (e) { console.warn("3D unavailable:", e.message); canvases.forEach((c) => host(c).classList.add("no-gl")); return; }
+  const make = { hero: gl.createHeroWorld, pour: gl.createPourWorld, brew: gl.createBrewWorld };
+  const timeline = { pour: pourScene, brew: brewScene };
+  const start = (canvas) => {
+    const section = host(canvas), kind = canvas.dataset.world;
+    let world;
+    try { world = make[kind](canvas, theme, volume); }
+    catch (e) { console.warn(`3D ${kind} unavailable:`, e.message); section.classList.add("no-gl"); return; }
+    section.classList.add("gl-ready");
+    if (reduceMotion) { world.render(kind === "hero" ? 0 : 1, 0, { x: 0, y: 0 }); return; }   // one still frame
+    if (kind === "hero") runHero(section, world);
+    else initStory(section, world, timeline[kind]);
+  };
+  // The hero starts at once; the scroll scenes are built (and their shaders compiled) in idle time right after
+  // load, one at a time, so that work never lands in the middle of someone's scroll.
+  const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 200));
+  const [first, ...rest] = canvases;
+  if (first) start(first);
+  const next = () => { const c = rest.shift(); if (c) { start(c); idle(next, { timeout: 1500 }); } };
+  idle(next, { timeout: 1500 });
+}
+
+/** Pause the sideways loops while they are off screen (saves battery). */
 function initPauseOffscreen(elements) {
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) e.target.classList.toggle("paused", !e.isIntersecting);
@@ -165,12 +226,12 @@ function initCurtain() {
   document.body.append(c);
 }
 
-/** Wire up all motion. Safe to call once after the page is rendered. */
-export function initEffects(root) {
-  const pour = root.querySelector(".pour");
+/** Wire up the 3D and all motion. Safe to call once after the page is rendered. */
+export function initEffects(root, look) {
+  initGL(root, look);
   if (reduceMotion) {
     document.documentElement.classList.add("reduce-motion");
-    if (pour) { pour.pourRender(1); pour.querySelectorAll(".pour-step").forEach((li) => li.classList.add("on")); }
+    root.querySelectorAll(".story-step").forEach((li) => li.classList.add("on"));
     root.querySelectorAll(".reveal").forEach((el) => el.classList.add("in"));
     return;
   }
@@ -179,7 +240,6 @@ export function initEffects(root) {
   initCurtain();
   initTilt(root.querySelectorAll(".tilt"));
   initReveal(root.querySelectorAll(".reveal"));
-  if (pour) initPour(pour);
-  initScrollParallax(root.querySelectorAll("main > section:not(.hero):not(.pour), .marquee, .cta"));
-  initPauseOffscreen(root.querySelectorAll(".bottle3d, .film, .marquee, .review-strip"));
+  initScrollParallax(root.querySelectorAll("main > section:not(.hero):not(.story), .marquee, .cta"));
+  initPauseOffscreen(root.querySelectorAll(".marquee, .review-strip"));
 }

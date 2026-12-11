@@ -1,6 +1,7 @@
 // Scroll smoothness check: scrolls the whole page at a steady 18 px per frame (~1,080 px/s) in headless Chrome
 // and records the time between animation frames. 16.7 ms = 60 fps. Headless Chrome is not a real phone,
 // so treat this as a regression guard (did a change add slow frames?), not as a device benchmark.
+// The last columns show that the 3D really ran: how many WebGL scenes started, and on which GPU renderer.
 // Usage: serve product_page (python3 -m http.server 8765 --bind 127.0.0.1), then node tests/scroll_perf.mjs [url]
 import { spawn } from "node:child_process";
 import { mkdtempSync } from "node:fs";
@@ -31,15 +32,18 @@ const SCROLL = `new Promise((done) => {
   requestAnimationFrame(frame);
 })`;
 
-console.log(`| Viewport | Frames | Median | p95 | p99 | Frames > 33 ms |\n|---|---|---|---|---|---|`);
+const GL = `(() => { const c = document.createElement("canvas").getContext("webgl2"); const d = c && c.getExtension("WEBGL_debug_renderer_info");
+  return [document.querySelectorAll(".gl-ready").length, d ? c.getParameter(d.UNMASKED_RENDERER_WEBGL) : "none"]; })()`;
+console.log(`| Viewport | Frames | Median | p95 | p99 | Frames > 33 ms | 3D scenes started | WebGL renderer |\n|---|---|---|---|---|---|---|---|`);
 for (const v of VIEWPORTS) {
   await send("Emulation.setDeviceMetricsOverride", { width: v.w, height: v.h, deviceScaleFactor: 2, mobile: v.mobile });
   await send("Page.enable");
   await send("Page.navigate", { url: URL_ });
   await sleep(3000);
   const gaps = (await send("Runtime.evaluate", { expression: SCROLL, awaitPromise: true, returnByValue: true })).result.value;
+  const [started, gpu] = (await send("Runtime.evaluate", { expression: GL, returnByValue: true })).result.value;
   const s = [...gaps].sort((a, b) => a - b), q = (p) => s[Math.floor(p * (s.length - 1))].toFixed(1);
-  console.log(`| ${v.w}×${v.h} @2x | ${gaps.length} | ${q(0.5)} ms | ${q(0.95)} ms | ${q(0.99)} ms | ${gaps.filter((g) => g > 33.4).length} |`);
+  console.log(`| ${v.w}×${v.h} @2x | ${gaps.length} | ${q(0.5)} ms | ${q(0.95)} ms | ${q(0.99)} ms | ${gaps.filter((g) => g > 33.4).length} | ${started} of 3 | ${gpu} |`);
 }
 chrome.kill();
 process.exit(0);

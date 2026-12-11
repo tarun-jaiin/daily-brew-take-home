@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import {
   activeOffer, averageRating, discountPercent, formatINR, parseNowOverride, parseSlug,
-  isIsoDate, ratingBreakdown, todayIn, validateProduct, validOffer, xmlEscape,
+  isIsoDate, ratingBreakdown, todayIn, validateProduct, validOffer,
 } from "../logic.js";
 
 const load = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url)));
@@ -95,7 +95,6 @@ test("optional theme/photo: absent is fine, invalid is reported", () => {
   const bad = (ph) => validateProduct({ ...p, photo: { ...photo, ...ph } }).some((e) => e.startsWith('Field "photo" has an invalid value'));
   assert.ok(bad({ src: "https://example.com/x.webp" }), "no hot-linked images");
   assert.ok(bad({ src: "images/../../secret.webp" }), "no path tricks");
-  assert.ok(bad({ cutout: "https://example.com/glass.png" }), "cutout must be local too");
   assert.ok(bad({ alt: " " }), "alt text required");
   assert.ok(bad({ credit: "" }), "credit required for third-party photos");
   assert.ok(bad({ credit_url: "javascript:alert(1)" }), "credit link must be https");
@@ -106,16 +105,15 @@ test("every product photo exists and is credited", () => {
   for (const f of readdirSync(new URL("../products/", import.meta.url))) {
     const p = load(`products/${f}`);
     if (!p.photo) continue;
-    for (const src of [p.photo.src, p.photo.cutout].filter(Boolean)) {
+    for (const src of [p.photo.src]) {
       assert.ok(readFileSync(new URL(`../${src}`, import.meta.url)).length > 1000, `${f}: ${src} missing`);
     }
   }
 });
 
-test("rating breakdown, XML escaping", () => {
+test("rating breakdown", () => {
   assert.deepEqual(ratingBreakdown([{ rating: 5 }, { rating: 5 }, { rating: 4 }]).slice(0, 2),
     [{ stars: 5, count: 2 }, { stars: 4, count: 1 }]);
-  assert.equal(xmlEscape(`<b>"A&B"</b>`), "&lt;b&gt;&quot;A&amp;B&quot;&lt;/b&gt;");
 });
 
 test("offers with malformed or impossible dates are ignored, not compared as strings", () => {
@@ -162,4 +160,31 @@ test("pour scene: ice is in before the pour, the glass only fills, ends 1:1 coff
   assert.equal(at(0.45).milkStream, false);
   assert.deepEqual([0, 0.3, 0.7, 0.95].map((t) => at(t).step), [0, 1, 2, 3]);
   assert.deepEqual(at(-5), at(0));            // out-of-range scroll is clamped
+});
+
+import { brewScene, beanDrop, BEANS, steepHours, bottleVolume } from "../logic.js";
+
+test("brew scene: beans, then water, then steep, then bottle; values only move forward", () => {
+  const at = (t) => brewScene(t);
+  assert.equal(beanDrop(0, 0), 0);
+  assert.ok(Array.from({ length: BEANS }, (_, i) => beanDrop(0.26, i)).every((v) => v === 1), "all beans in before the water");
+  assert.equal(at(0.26).water, 0);
+  assert.equal(at(0.46).steep, 0);              // water is in before steeping starts
+  assert.equal(at(0.46).water, 1);
+  assert.equal(at(0.76).drain, 0);              // fully steeped before it is bottled
+  assert.equal(at(0.76).steep, 1);
+  for (const k of ["water", "steep", "drain", "cap"]) {
+    let prev = -1;
+    for (let t = 0; t <= 1.0001; t += 0.01) { const v = at(t)[k]; assert.ok(v >= prev - 1e-9, k); prev = v; }
+  }
+  assert.equal(at(1).cap, 1);
+  assert.deepEqual([0.1, 0.3, 0.6, 0.9].map((t) => at(t).step), [0, 1, 2, 3]);
+});
+
+test("steep hours and bottle volume come from the product data", () => {
+  assert.equal(steepHours({ highlights: [{ value: "16 h", label: "slow cold steep" }] }), 16);
+  assert.equal(steepHours({ highlights: [{ value: "0 g", label: "added sugar" }] }), null);
+  assert.equal(steepHours({}), null);
+  assert.equal(bottleVolume("200 ml × 6 pack"), "200 ML");
+  assert.equal(bottleVolume("6 pack"), "");
 });

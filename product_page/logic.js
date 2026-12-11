@@ -29,7 +29,7 @@ const EXPECTED = {
   reviews: 'at least 1 item with "name", "rating" (whole number 1-5), "date" (YYYY-MM-DD) and "text"',
   theme: 'hex colours (#rrggbb) for "accent", "label", "label_ink", "liquid", "label_text" (max 12 characters) and optional "hero_word" (max 12)',
   highlights: '1-3 items, each with "value" (max 8 characters) and "label" (max 24)',
-  photo: 'an object with "src" and optional "cutout" (images in images/, .webp/.jpg/.png), non-empty "alt", "credit" and "credit_url" (https link)',
+  photo: 'an object with "src" (an image in images/, .webp/.jpg/.png), non-empty "alt", "credit" and "credit_url" (https link)',
 };
 
 /** Optional fields: may be absent, but must be valid if present. */
@@ -43,8 +43,7 @@ const OPTIONAL_SCHEMA = {
     && nonEmptyString(h.label) && h.label.length <= 24, 1) && v.length <= 3,
   // The served-drink photo behind the 3D bottle. Local file only (no hot-linking), and a credit is
   // required because the photos are third-party (Unsplash License).
-  // "cutout" (optional) is the same drink with its background removed, used for the animated hero.
-  photo: (v) => isObject(v) && isLocalImage(v.src) && (v.cutout === undefined || isLocalImage(v.cutout))
+  photo: (v) => isObject(v) && isLocalImage(v.src)
     && nonEmptyString(v.alt) && nonEmptyString(v.credit)
     && typeof v.credit_url === "string" && v.credit_url.startsWith("https://"),
 };
@@ -146,11 +145,6 @@ export function ratingBreakdown(reviews) {
   return [5, 4, 3, 2, 1].map((stars) => ({ stars, count: reviews.filter((r) => r.rating === stars).length }));
 }
 
-/** Escape text for safe use inside SVG/XML markup. */
-export function xmlEscape(text) {
-  return String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[c]);
-}
-
 /** Chat answers come back as light Markdown; show them as plain text (bold markers removed, bullets kept). */
 export function cleanAnswer(text) {
   return String(text)
@@ -196,7 +190,48 @@ export function pourScene(t) {
     milkStream: t > 0.645 && t < 0.86,
     fill: 0.47 * coffee + 0.47 * milk,          // share of the glass height; 1:1 coffee and milk
     milk,                                       // how far the milk has mixed in (colour + clouds)
+    coffee,                                     // how much of the bottle has been poured
     orbit: -22 + 44 * smooth(t),                // camera swings around the glass (degrees)
     step: t < 0.24 ? 0 : t < 0.62 ? 1 : t < 0.88 ? 2 : 3,
   };
+}
+
+/* ---------- "How it's made" scroll scene (same idea as the pour: one pure timeline, t = 0..1) ----------
+   Beans drop into a steeping jar, cold filtered water fills it, it steeps (the jar turns to coffee while
+   a dial counts the hours), then it is drained through a paper filter into the bottle and capped. */
+export const BEANS = 64;
+
+/** Bean i (0..BEANS-1): 0 = above the jar, 1 = resting on the pile. Falls with gravity, staggered. */
+export function beanDrop(t, i) {
+  const e = span(t, 0.02 + i * 0.0026, 0.09 + i * 0.0026);
+  return e * e;
+}
+
+/** Everything the brewing scene needs at progress t. */
+export function brewScene(t) {
+  t = clamp01(t);
+  return {
+    water: smooth(span(t, 0.27, 0.44)),         // jar fills with cold water
+    waterStream: t > 0.26 && t < 0.44,
+    steep: smooth(span(t, 0.47, 0.7)),          // water -> cold brew; the dial counts the hours
+    pullBack: smooth(span(t, 0.68, 0.78)),      // camera pulls back to show the jar above the bottle
+    drain: smooth(span(t, 0.77, 0.91)),         // jar -> filter -> bottle
+    tapStream: t > 0.76 && t < 0.91,
+    funnelOff: smooth(span(t, 0.91, 0.95)),
+    cap: smooth(span(t, 0.94, 0.995)),
+    step: t < 0.25 ? 0 : t < 0.46 ? 1 : t < 0.72 ? 2 : 3,
+  };
+}
+
+/** Steeping time in whole hours, read from the product's highlights (e.g. "16 h" / "slow cold steep"); null if absent. */
+export function steepHours(product) {
+  const h = (product.highlights ?? []).find((x) => /steep/i.test(x.label));
+  const m = h && /^(\d{1,2})\s*h/i.exec(h.value.trim());
+  return m ? Number(m[1]) : null;
+}
+
+/** Per-bottle volume from the pack size ("200 ml × 6 pack" -> "200 ML"), for the 3D label; "" if absent. */
+export function bottleVolume(size) {
+  const m = /(\d+\s*ml)\b/i.exec(size);
+  return m ? m[1].replace(/\s+/g, " ").toUpperCase() : "";
 }
