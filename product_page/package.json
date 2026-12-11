@@ -1,0 +1,7 @@
+{
+  "name": "daily-brew-product-page",
+  "private": true,
+  "type": "module",
+  "description": "No dependencies. 'type: module' lets Node's built-in test runner import logic.js.",
+  "scripts": { "test": "node --test" }
+}

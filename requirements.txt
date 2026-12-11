@@ -1,0 +1,15 @@
+# LLM provider SDKs: Groq (assistant), Google Gemini (LLM-as-judge)
+google-genai>=1.0
+groq>=0.11
+# Load .env into environment
+python-dotenv>=1.0
+# Parse kb/*.yaml entries
+PyYAML>=6.0
+# Tests
+pytest>=8.0
+# Retrieval: BM25 keyword search
+rank_bm25>=0.2.2
+# Vectors / cosine similarity
+numpy>=1.26
+# Local multilingual embeddings via ONNX (no PyTorch)
+fastembed>=0.4

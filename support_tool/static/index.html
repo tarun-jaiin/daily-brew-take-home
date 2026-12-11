@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Where is my order? · Daily Brew Support</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header><h1>Where is my order?</h1><p class="today" id="today"></p></header>
+  <main>
+    <section aria-labelledby="search-h">
+      <h2 id="search-h">Search</h2>
+      <form id="search-form" role="search">
+        <label for="q">Phone, order ID or AWB</label>
+        <div class="row">
+          <input id="q" name="q" autocomplete="off" placeholder="+91 98765 00011 · DB10231 · DL883201">
+          <button type="submit">Search</button>
+        </div>
+      </form>
+      <div id="search-result" aria-live="polite"></div>
+    </section>
+
+    <section aria-labelledby="flags-h">
+      <h2 id="flags-h">Flags</h2>
+      <div id="flags"></div>
+    </section>
+
+    <section aria-labelledby="tickets-h">
+      <h2 id="tickets-h">Open tickets <span id="ticket-count"></span></h2>
+      <div id="tickets"></div>
+    </section>
+  </main>
+</body>
+</html>

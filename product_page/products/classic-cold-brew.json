@@ -1,0 +1,110 @@
+{
+  "slug": "classic-cold-brew",
+  "name": "Daily Brew Classic Cold Brew",
+  "size": "200 ml × 6 pack",
+  "tagline": "Smooth, bold, ready to pour. Steeped 16 hours, never bitter.",
+  "price": 540,
+  "mrp": 600,
+  "currency": "INR",
+  "image": {
+    "src": "images/classic-cold-brew.svg",
+    "alt": "Six dark glass bottles of Daily Brew Classic Cold Brew with a cream label"
+  },
+  "theme": {
+    "accent": "#d9a86c",
+    "label": "#f3e6cf",
+    "label_ink": "#2a160c",
+    "liquid": "#2a140a",
+    "label_text": "CLASSIC"
+  },
+  "brew_story": [
+    {
+      "hour": 0,
+      "title": "Grind & pour",
+      "text": "Coarse-ground Chikmagalur Arabica meets cold, filtered water. No heat, ever."
+    },
+    {
+      "hour": 4,
+      "title": "Slow extraction",
+      "text": "Cold water pulls out sweetness and body, and leaves the harsh, bitter compounds behind."
+    },
+    {
+      "hour": 10,
+      "title": "Body builds",
+      "text": "Chocolate and caramel notes deepen as the brew darkens in the fridge."
+    },
+    {
+      "hour": 16,
+      "title": "Strain & bottle",
+      "text": "Filtered twice and bottled cold. Smooth, bold, never bitter."
+    }
+  ],
+  "benefits": [
+    {
+      "title": "Smooth, low bitterness",
+      "text": "Slow-steeped in cold water for 16 hours, so you get chocolatey notes without the bitter bite."
+    },
+    {
+      "title": "Ready in seconds",
+      "text": "No machine, no grinding. Open, pour over ice, done."
+    },
+    {
+      "title": "Clean label",
+      "text": "Just coffee and water. No added sugar, no preservatives, no dairy. Vegan."
+    }
+  ],
+  "ingredients": [
+    "Filtered water",
+    "100% Arabica coffee (Chikmagalur, medium roast)"
+  ],
+  "how_to_serve": [
+    "Keep refrigerated at 2–6°C. Shake well before opening.",
+    "Pour over a glass full of ice and drink it black.",
+    "For a latte, mix 1 part cold brew with 1 part cold milk.",
+    "Once opened, finish within 7 days."
+  ],
+  "faqs": [
+    {
+      "q": "How much caffeine is in one bottle?",
+      "a": "About 150 mg per 200 ml bottle."
+    },
+    {
+      "q": "How long does it last?",
+      "a": "Unopened, until the best-before date on the cap (90 days from bottling) when refrigerated. Once opened, finish within 7 days."
+    },
+    {
+      "q": "Is it sweetened?",
+      "a": "No. It has no added sugar. Add milk, sugar or syrup to taste."
+    },
+    {
+      "q": "Can I return it?",
+      "a": "Cold brew can't be returned for hygiene reasons, but if a bottle arrives damaged or leaking, report it within 48 hours with photos and we'll replace it or refund you in full."
+    }
+  ],
+  "reviews": [
+    {
+      "name": "Asha R.",
+      "city": "Bengaluru",
+      "rating": 5,
+      "date": "2026-11-28",
+      "verified": true,
+      "text": "Finally a cold brew that isn't bitter. I have one every morning before work."
+    },
+    {
+      "name": "Rohit K.",
+      "city": "Mumbai",
+      "rating": 4,
+      "date": "2026-11-15",
+      "verified": true,
+      "text": "Great taste with milk. Wish there was a bigger bottle option."
+    },
+    {
+      "name": "Meera S.",
+      "city": "Delhi",
+      "rating": 5,
+      "date": "2026-10-30",
+      "verified": false,
+      "text": "Strong enough to replace my cafe visits. Arrived well packed and cold."
+    }
+  ]
+}

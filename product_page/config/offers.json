@@ -1,0 +1,24 @@
+{
+  "_comment": "Dates are whole days in India time (IST, Asia/Kolkata), inclusive. A banner shows only if start_date <= today (IST) <= end_date. products: list of slugs, or [\"*\"] for every product. First active offer wins.",
+  "timezone": "Asia/Kolkata",
+  "offers": [
+    {
+      "id": "hazelnut-b2g1",
+      "message": "Buy 2 packs, get 1 free",
+      "detail": "On Hazelnut Cold Brew. Free pack added automatically at checkout.",
+      "code": null,
+      "start_date": "2027-01-01",
+      "end_date": "2027-01-15",
+      "products": ["hazelnut-cold-brew"]
+    },
+    {
+      "id": "brew15-december",
+      "message": "Flat 15% off your first order",
+      "detail": "On orders above ₹500. One use per phone number.",
+      "code": "BREW15",
+      "start_date": "2026-12-01",
+      "end_date": "2026-12-31",
+      "products": ["*"]
+    }
+  ]
+}

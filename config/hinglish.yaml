@@ -1,0 +1,43 @@
+# Common Hinglish (romanized Hindi) words -> English, appended to the query
+# before retrieval. Why: the multilingual embedding model knows Hindi in
+# Devanagari, not romanized Hindi, so "kitne din chalega" matched nothing.
+# Keep this GENERIC vocabulary - never add phrases copied from eval questions.
+din: days
+kitne: how many
+kitna: how much
+kitni: how much
+chalega: last
+chalegi: last
+chalenge: last
+chalta: last
+kaise: how
+kab: when
+kahan: where
+kaha: where
+rakhna: store keep
+rakhe: store keep
+rakhu: store keep
+banaye: make
+banau: make
+banana: make
+garam: hot
+thanda: cold
+paani: water
+pani: water
+doodh: milk
+cheeni: sugar
+daam: price
+keemat: price
+kimat: price
+paise: money refund
+wapas: return refund
+toota: damaged broken
+tuta: damaged broken
+tooti: damaged broken
+kholne: opened
+khula: opened
+baad: after
+milega: get available
+bhejo: send
+sasta: cheap discount
+chhoot: discount

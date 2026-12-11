@@ -1,0 +1,30 @@
+{
+  "eval (answerable questions)": {
+    "bm25": {
+      "hits": 12,
+      "total": 13
+    },
+    "embedding": {
+      "hits": 10,
+      "total": 13
+    },
+    "hybrid": {
+      "hits": 12,
+      "total": 13
+    }
+  },
+  "held-out Hinglish": {
+    "bm25": {
+      "hits": 5,
+      "total": 6
+    },
+    "embedding": {
+      "hits": 6,
+      "total": 6
+    },
+    "hybrid": {
+      "hits": 6,
+      "total": 6
+    }
+  }
+}

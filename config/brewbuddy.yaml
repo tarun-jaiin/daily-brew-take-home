@@ -1,0 +1,16 @@
+# Brew Buddy (optimized) settings. Logic reads these; nothing is hard-coded.
+models:
+  small: openai/gpt-oss-20b        # default for simple questions
+  big: openai/gpt-oss-120b         # escalation; same model as baseline.py
+
+embedding_model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+
+retrieval:
+  top_k: 3          # KB entries sent to the LLM
+  rrf_k: 60         # standard Reciprocal Rank Fusion constant
+  min_cosine: 0.35  # below this best match -> "not sure" (eval: off-topic 0.14, unanswerable 0.25, lowest real question 0.43)
+
+cache:
+  threshold: 0.95   # cosine needed to reuse an answer. Was 0.92: eval/cache_check.json showed
+                    # "after opening" vs "unopened" at 0.936 -> wrong cached answer. Paraphrases score >= 0.965.
+  never_cache_routes: [order_status, medical]

@@ -1,0 +1,61 @@
+ticket_id,customer_phone,created_at,channel,message,status
+T501,9876500011,2026-11-26T11:00:00,whatsapp,where is my order??,open
+T502,9876500033,2026-11-26T12:30:00,email,"I never got my coffee, refund please",open
+T503,9163573634,2026-11-20T02:35:00,email,"Bottle arrived leaking, need replacement",open
+T504,8446511062,2026-11-10T17:19:00,whatsapp,"I never got my coffee, refund please",closed
+T505,9163573634,2026-11-22T04:46:00,whatsapp,Courier says delivered but I didn't get it,closed
+T506,9455361964,2026-11-26T07:30:00,email,Why is my order still not shipped?,closed
+T507,8754116804,2026-11-20T01:29:00,whatsapp,"Hi, order status please",closed
+T508,9134132305,2026-11-26T12:22:00,whatsapp,my order kab aayega?,open
+T509,8293851602,2026-11-26T19:27:00,whatsapp,my order kab aayega?,closed
+T510,6851138788,2026-11-20T10:01:00,whatsapp,my order kab aayega?,open
+T511,6566757091,2026-11-27T23:30:00,instagram,Can you share tracking for my order?,open
+T512,6566757091,2026-11-27T23:30:00,whatsapp,where is my order??,open
+T513,7371330947,2026-11-12T01:19:00,whatsapp,"It's been a week, still no delivery. What's going on?",closed
+T514,9894756224,2026-11-13T03:13:00,whatsapp,where is my order??,open
+T515,7500653263,2026-11-12T03:07:00,whatsapp,"WORST service, 10 days and nothing!!",open
+T516,7500653263,2026-11-12T10:40:00,phone,Can you share tracking for my order?,open
+T517,7720894145,2026-11-27T23:30:00,instagram,Why is my order still not shipped?,open
+T518,7281438672,2026-11-27T09:22:00,whatsapp,my order kab aayega?,open
+T519,6591387784,2026-11-27T23:30:00,whatsapp,"delivery boy didn't come, please help",open
+T520,6613279642,2026-11-18T21:12:00,email,Courier says delivered but I didn't get it,open
+T521,9665563358,2026-11-20T11:33:00,instagram,When will my cold brew arrive? Need it for a party,closed
+T522,6022768040,2026-11-27T23:30:00,instagram,"It's been a week, still no delivery. What's going on?",closed
+T523,8514866108,2026-11-25T09:32:00,email,Why is my order still not shipped?,open
+T524,6566757091,2026-11-27T23:30:00,email,Courier says delivered but I didn't get it,closed
+T525,9894756224,2026-11-11T03:59:00,email,"It's been a week, still no delivery. What's going on?",closed
+T526,9529309867,2026-11-26T14:44:00,whatsapp,When will my cold brew arrive? Need it for a party,open
+T527,7667686963,2026-11-24T15:58:00,email,where is my order??,open
+T528,9845915713,2026-11-12T20:25:00,instagram,When will my cold brew arrive? Need it for a party,open
+T529,6193180901,2026-11-26T00:05:00,email,my order kab aayega?,open
+T530,6193180901,2026-11-26T17:18:00,email,my order kab aayega?,open
+T531,6040771452,2026-11-27T23:30:00,whatsapp,"I never got my coffee, refund please",open
+T532,8549008670,2026-11-15T04:35:00,email,Why is my order still not shipped?,open
+T533,8619563651,2026-11-20T00:58:00,email,my order kab aayega?,open
+T534,8027096984,2026-11-10T20:18:00,whatsapp,my order kab aayega?,open
+T535,6546820457,2026-11-24T02:20:00,email,When will my cold brew arrive? Need it for a party,closed
+T536,8635533402,2026-11-17T00:42:00,whatsapp,"Bottle arrived leaking, need replacement",closed
+T537,9501344653,2026-11-15T06:54:00,whatsapp,"delivery boy didn't come, please help",open
+T538,9501344653,2026-11-15T14:19:00,email,Courier says delivered but I didn't get it,open
+T539,9501344653,2026-11-16T09:35:00,phone,When will my cold brew arrive? Need it for a party,open
+T540,8856103518,2026-11-14T03:13:00,whatsapp,"Order not received yet, please check",closed
+T541,9502456442,2026-11-20T23:35:00,email,"delivery boy didn't come, please help",open
+T542,7963993529,2026-11-13T10:09:00,whatsapp,parcel abhi tak nahi aaya,closed
+T543,8446511062,2026-11-20T09:22:00,whatsapp,"Order not received yet, please check",open
+T544,8446511062,2026-11-21T07:09:00,email,Why is my order still not shipped?,open
+T545,7916700733,2026-11-14T09:22:00,whatsapp,"Hi, order status please",closed
+T546,6343725756,2026-11-27T23:30:00,whatsapp,"WORST service, 10 days and nothing!!",closed
+T547,8126608456,2026-11-13T00:06:00,whatsapp,"Hi, order status please",closed
+T548,6851138788,2026-11-22T17:25:00,whatsapp,Courier says delivered but I didn't get it,open
+T549,8868880521,2026-11-10T07:25:00,instagram,"delivery boy didn't come, please help",open
+T550,6851138788,2026-11-23T15:42:00,email,my order kab aayega?,open
+T551,6792913089,2026-11-13T22:51:00,email,"WORST service, 10 days and nothing!!",open
+T552,9848414614,2026-11-15T18:06:00,whatsapp,Can you share tracking for my order?,open
+T553,6193180901,2026-11-27T23:30:00,whatsapp,Why is my order still not shipped?,open
+T554,6022768040,2026-11-20T13:35:00,whatsapp,"delivery boy didn't come, please help",open
+T555,9125292227,2026-11-15T12:16:00,email,"delivery boy didn't come, please help",closed
+T556,6203229836,2026-11-21T13:06:00,email,"Order not received yet, please check",open
+T557,6203229836,2026-11-22T10:46:00,instagram,"Bottle arrived leaking, need replacement",open
+T558,7175750309,2026-11-11T09:10:00,email,When will my cold brew arrive? Need it for a party,closed
+T559,9934911204,2026-11-27T06:54:00,whatsapp,"delivery boy didn't come, please help",open
+T560,9934911204,2026-11-27T23:30:00,email,Why is my order still not shipped?,open

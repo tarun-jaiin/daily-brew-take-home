@@ -1,0 +1,35 @@
+# UAE (Dubai). Inherits everything from in.yaml; ONLY differences are written here.
+# Merge rule: deep-merge this file over in.yaml (dicts merge key by key,
+# lists and scalars replace). Anything not mentioned = same as India.
+# NOTE: all values below are placeholders for illustration, not real business data.
+extends: in
+code: ae
+country: United Arab Emirates
+currency: AED
+currency_symbol: "AED "
+timezone: Asia/Dubai
+languages: [en, ar]              # Arabic replaces Hinglish
+hinglish_glossary: null          # not used in this market
+delivery:
+  ship_days: "same or next business day"
+  delivery_days: "1–3 business days across the UAE"
+  free_shipping_above: 100
+  shipping_fee: 15
+payments:
+  cod: {max_order: 500, fee: 10}  # `available` inherited (true)
+support:
+  hours: "9am–6pm GST, Sun–Thu"
+kb:
+  # Replace only the entries whose FACTS differ. Brewing, storage, caffeine and
+  # health-safety entries are reused unchanged. Each override is a full KB entry
+  # with the same id, so retrieval/eval code needs no changes.
+  overrides:
+    kb-004: "Orders ship the same or next business day. Delivery takes 1–3 business days across the UAE. For order status, ask for the order number and hand over to the support team."
+    kb-011: "Daily Brew UAE prices - Classic Cold Brew 200 ml x 6 pack AED 45 (was AED 50); Hazelnut Cold Brew 200 ml x 6 pack AED 50 (was AED 55); Medium Roast Arabica Beans 250 g AED 35; Decaf Beans 250 g AED 39; Instant Coffee 100 g jar AED 22. All prices include 5% VAT."
+    kb-013: "Code BREW15 gives a flat 15% off on your first order above AED 50. It can be used once per phone number and cannot be combined with other codes or subscriptions. Shipping is free on orders above AED 100; otherwise it is AED 15."
+    kb-017: "Approved refunds go back to the original payment method within 5–10 business days. For cash on delivery orders, we refund by bank transfer within 5–10 business days after the customer shares their details."
+    kb-018: "Cash on delivery (COD) is available on orders up to AED 500, with an AED 10 COD fee. COD is not available for subscriptions."
+products:
+  classic-cold-brew:  {price: 45, mrp: 50}
+  hazelnut-cold-brew: {price: 50, mrp: 55}
+offers_file: product_page/config/offers.ae.json   # would hold UAE-specific campaigns

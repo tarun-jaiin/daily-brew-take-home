@@ -1,0 +1,8 @@
+# Hinglish questions NOT in the eval set, written BEFORE testing the glossary,
+# to check it generalizes instead of being tuned to eval questions.
+- {q: "cold brew ghar pe kaise banaye?", ids: [kb-002]}
+- {q: "hazelnut wale pack ka daam kya hai?", ids: [kb-011]}
+- {q: "bottle toota hua aaya, ab kya karu?", ids: [kb-016]}
+- {q: "beans kholne ke baad kitne din chalenge?", ids: [kb-001]}
+- {q: "subscription pe cash on delivery milega kya?", ids: [kb-014, kb-018]}
+- {q: "french press ke liye paani kitna garam hona chahiye?", ids: [kb-007]}

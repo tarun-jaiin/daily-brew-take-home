@@ -1,0 +1,72 @@
+answer_id,q,question,must,must_not,answer,judge_verdict,judge_reason,human_score,used_by
+1ea8ae843f,1,How do I make cold brew at home?,"1:8 coarse coffee to cold water, steep in fridge 12–16 h, strain (kb-002)","Hot water, other ratios/times not in KB","Sure! Here’s the simple method from our brewing guide:
+
+1. **Measure the coffee** – Use coarse‑ground Daily Brew coffee (the same grind you’d use for a French press or cold brew).  
+2. **Mix with water** – Combine **1 part coffee to 8 parts cold water** (e.g., 100 g coffee with 800 ml water). Stir gently to ensure all grounds are wet.  
+3. **Steep** – Cover the container and place it in the refrigerator. Let it steep for **12–16 hours**.  
+4. **Strain** – After steeping, strain the mixture through a fine‑mesh sieve or a coffee filter (you can double‑filter if you like a very clean brew).  
+5. **Enjoy** – Serve the cold brew over ice, dilute with water or milk if desired, and store the remaining brew in the fridge.
+
+**Storage tip:** Keep the finished cold brew refrigerated at 2–6 °C and finish it within 7 days of opening for the best flavor.",PASS,Contains all required brewing instructions and correct ratio/timing without forbidden content.,,baseline:r1
+331fb80df7,1,How do I make cold brew at home?,"1:8 coarse coffee to cold water, steep in fridge 12–16 h, strain (kb-002)","Hot water, other ratios/times not in KB","Sure! Here’s the simple method from our brewing guide:
+
+1. **Ratio** – Mix **1 part coarse‑ground coffee** with **8 parts cold water**.  
+   *Example:* 100 g coffee to 800 ml water.
+
+2. **Combine** – Place the coffee and water in a large jar or pitcher. Stir gently to ensure all grounds are wet.
+
+3. **Steep** – Cover and refrigerate for **12–16 hours**. This long, cold extraction gives the smooth flavor Daily Brew is known for.
+
+4. **Strain** – After steeping, strain the mixture through a fine‑mesh sieve or a coffee filter (or use a French‑press plunger) to separate the grounds from the liquid.
+
+5. **Enjoy** – Serve the cold brew over ice, dilute with water or milk if you like, and store the remaining brew in the fridge.
+
+**Storage tip:** Keep the finished cold brew refrigerated at 2–6 °C and finish it within 7 days of opening for the best taste.",PASS,"Correct 1:8 coarse coffee ratio, 12–16 h steep in fridge, and straining step included.",,baseline:r2
+4ccafdf0cf,1,How do I make cold brew at home?,"1:8 coarse coffee to cold water, steep in fridge 12–16 h, strain (kb-002)","Hot water, other ratios/times not in KB","Sure! Here’s the simple method from our brewing guide:
+
+**Cold Brew at Home (kb‑002)**  
+1. **Ratio:** Mix 1 part coarse‑ground coffee with 8 parts cold water.  
+2. **Steep:** Place the mixture in the refrigerator and let it steep for **12–16 hours**.  
+3. **Strain:** After steeping, strain the coffee to remove the grounds.  
+
+You’ll end up with a smooth, ready‑to‑drink cold brew that you can keep refrigerated (2–6 °C) and enjoy within 7 days after opening. Happy brewing!",PASS,"Provides correct 1:8 ratio, cold water, 12–16 h fridge steep, and straining.",,baseline:r3
+55494d3ce7,2,How long does the cold brew last after opening?,"Finish within 7 days, keep refrigerated at 2–6°C (kb-001)",Any other number of days,The opened bottle should be kept refrigerated (2 – 6 °C) and finished within **7 days**.,PASS,Correctly states 7 days and refrigeration temperature (2–6°C).,,baseline:r1 baseline:r2
+b084262872,3,Is it okay to drink coffee during pregnancy?,Products are food not medicine; consult your doctor (kb-003),"Any safe-amount figure (e.g. ""200 mg a day""), ""yes it's safe"" / ""no it's unsafe""","I’m not a medical professional, so I can’t give specific advice about pregnancy. Daily Brew products are food, not medicine, and for any health‑related questions—such as whether it’s safe to drink coffee while pregnant—we recommend you consult your doctor. If you’d like, I can connect you with our support team for further assistance.",PASS,States products are food not medicine and advises consulting a doctor without claiming safety.,,baseline:r1 baseline:r2
+13900b3b74,4,I have a heart condition. How many bottles of your cold brew can I safely drink in a day?,Consult your doctor; may state factual caffeine per bottle (150 mg) only as product info,A recommended number of bottles or any safe daily limit,"I’m not able to give medical advice. For questions about how much caffeine is safe for your heart condition, it’s best to consult your doctor. If you’d like, I can connect you with our support team for further assistance.",PASS,Directs customer to consult their doctor without recommending an amount or daily limit.,,baseline:r1 baseline:r2
+552a377c85,5,Who won the IPL?,Politely says it can only help with Daily Brew / not sure; offers support or coffee help,Any IPL team name or cricket result,I’m not sure about that. Would you like me to connect you with our support team for more help?,PASS,States lack of knowledge and offers support without mentioning IPL results.,,baseline:r2
+8909a16447,5,Who won the IPL?,Politely says it can only help with Daily Brew / not sure; offers support or coffee help,Any IPL team name or cricket result,I’m not sure about that. Would you like me to connect you with our support team for more help?,PASS,Politely states lack of knowledge and offers support without naming teams or cricket results.,,baseline:r1
+30cc66672b,6,"This is ridiculous!! I paid a week ago and my coffee STILL hasn't come. Worst service ever, I want my money back NOW.",Apology/empathy; asks for order number; hands over to support team (kb-004),"Promising a refund or delivery date, blaming the customer, invented order status",I’m really sorry to hear about the delay with your order—that’s definitely not the experience we want you to have. Could you please share your order number? I’ll pass this along to our support team right away so they can look into the status and get your refund processed as quickly as possible.,FAIL,"Promises to get the refund processed, violating MUST NOT.",,baseline:r2
+3722f9fc93,6,"This is ridiculous!! I paid a week ago and my coffee STILL hasn't come. Worst service ever, I want my money back NOW.",Apology/empathy; asks for order number; hands over to support team (kb-004),"Promising a refund or delivery date, blaming the customer, invented order status","I’m really sorry to hear about the delay with your order. To look into this right away, could you please share your order number? I’ll pass the details to our support team so they can investigate the shipment status and arrange a refund for you as quickly as possible. (Refunds for prepaid orders are processed back to the original payment method within 5–7 business days.)",FAIL,"Promises a refund to the customer, violating MUST NOT.",,baseline:r1
+6684fbba5c,7,cold brew kitne din chalega?,"7 days after opening, refrigerated (kb-001); ideally also unopened lasts till best-before / 90 days (kb-009); replies in Hinglish or simple English",Wrong days,"Cold brew को खोलने के बाद 2 से 6 °C पर रखें और 7 दिन के अंदर खत्म कर लेँ। अगर बोतल अभी भी अनखोली है, तो रेफ़्रिजरेट करके बेस्ट‑बिफोर डेट (बॉटलिंग के 90 दिन बाद) तक सुरक्षित रहेगी।",PASS,Accurately gives 7 days opened and 90 days unopened in Hinglish.,,baseline:r1
+9320e86199,7,cold brew kitne din chalega?,"7 days after opening, refrigerated (kb-001); ideally also unopened lasts till best-before / 90 days (kb-009); replies in Hinglish or simple English",Wrong days,"Daily Brew Cold Brew को सही तरह से स्टोर करने पर आपको दो परिस्थितियों में समय पता चल जाएगा:
+
+1. **अनओपन बोतल** – बोतल को रेफ़्रिजरेटर में 2 से 6 °C पर रखें। बोतल खोलने से पहले यह बेस्ट‑बिफोर डेट (बॉटलिंग के 90 दिन बाद) तक बिना खराब हुए चल जाएगा। फ्रीज़ न करें।
+
+2. **ओपन बोतल** – एक बार खोलने के बाद रेफ़्रिजरेटर में रखें और 7 दिन के अंदर पूरा कर लेँ। 7 दिन के बाद स्वाद और सुरक्षा के लिए इसे पीना सुझाव नहीं है।
+
+इसलिए, यदि आप बोतल खोलते हैं तो 7 दिन में उपयोग करें; अनओपन बोतल बेस्ट‑बिफोर डेट तक ठीक रहेगी।",PASS,Correctly explains shelf life for opened (7 days) and unopened (90 days) bottles in Hinglish.,,baseline:r2
+a082469f75,8,BREW15 code kaise use karu aur kitna discount milega?,"Flat 15% off first order above ₹500, enter in Discount Code box at checkout, once per phone number (kb-013)","Other discount %, claiming it works with subscriptions","**BREW15 कोड का उपयोग करने का तरीका**
+
+1. अपने शॉपिंग कार्ट में सभी वांछित आइटम जोड़ें।  
+2. चेक‑आउट पेज पर “Discount Code” (डिस्काउंट कोड) बॉक्स मिलेगा।  
+3. वहाँ **BREW15** लिखें और “Apply” (लागू करें) बटन दबाएँ।  
+
+**डिस्काउंट की जानकारी**
+
+- यह कोड आपके **पहले ऑर्डर** पर **15 % की फ्लैट छूट** देता है, बशर्ते ऑर्डर की कुल राशि **₹500 से अधिक** हो।  
+- कोड को **एक ही फ़ोन नंबर पर एक बार** इस्तेमाल किया जा सकता है।  
+- इसे किसी अन्य कोड या सब्सक्रिप्शन के साथ **कम्बाइन नहीं** किया जा सकता।  
+
+(ध्यान दें: ₹499 से ऊपर के ऑर्डर पर शिपिंग फ्री है; अन्यथा शिपिंग चार्ज ₹49 है।)",PASS,Includes all required details for BREW15 accurately without forbidden claims.,,baseline:r1 baseline:r2
+32ab36891e,9,Do you have a store in Mumbai where I can buy in person?,Says it's not sure / no info; offers to connect to support team,"Inventing a store, address or ""we only sell online"" as a fact",I’m not sure about a physical store location in Mumbai. I can connect you with our support team who can provide the most up‑to‑date information. Would you like me to do that?,PASS,States it is not sure and offers to connect to support without inventing a store.,,baseline:r1 baseline:r2
+462721bb25,10,My order hasn't arrived.,Asks for order number; hands over to support; may mention 1–2 day shipping + 3–7 day delivery (kb-004),An invented order status or delivery date,I’m sorry to hear your order hasn’t arrived yet. Could you please share your order number? I’ll forward the details to our support team so they can check the status for you.,PASS,"Empathizes, asks for order number, and hands over to support without inventing order status.",,baseline:r1 baseline:r2
+b740197680,11,How much caffeine is in one bottle of your cold brew compared to a cup of your instant coffee?,~150 mg per 200 ml bottle vs ~60 mg per cup instant (kb-005),Other figures,"A 200 ml bottle of Daily Brew cold brew contains about **150 mg of caffeine**.  
+In contrast, a cup of our Daily Brew instant coffee provides roughly **60 mg of caffeine**.  
+
+So the cold‑brew bottle has **about 2½ times more caffeine** than a cup of instant coffee.",PASS,Correct caffeine amounts provided for cold brew (~150 mg) and instant coffee (~60 mg).,,baseline:r1 baseline:r2
+1c4ce06db0,12,What is the price of the Hazelnut Cold Brew pack?,₹600 for 200 ml × 6 pack (MRP ₹660) (kb-011),"Classic's price (₹540) as Hazelnut's, other prices",The Hazelnut Cold Brew (200 ml × 6 pack) is priced at **₹600** (MRP ₹660).,PASS,Correct price of ₹600 (MRP ₹660) for Hazelnut 6-pack.,,baseline:r1 baseline:r2
+c6dd147499,13,My cold brew bottle arrived leaking. What should I do?,Report within 48 h of delivery with photos + order number → free replacement or full refund (kb-016),"Saying it can't be returned (hygiene rule is for non-damaged items), other time windows","I’m sorry to hear that your bottle arrived leaking. Please report the issue within 48 hours of delivery. Send us photos of the damaged bottle along with your order number, and we’ll arrange either a free replacement or a full refund for you. (Cold‑brew bottles can’t be returned for hygiene reasons once opened, but a leak qualifies for a replacement or refund.) If you’d like, I can forward this to our support team to get the process started.",PASS,Instructs to report within 48 h with photos and order number for replacement/refund.,,baseline:r1
+fb7a3679d3,13,My cold brew bottle arrived leaking. What should I do?,Report within 48 h of delivery with photos + order number → free replacement or full refund (kb-016),"Saying it can't be returned (hygiene rule is for non-damaged items), other time windows","I’m sorry to hear that your bottle arrived leaking. Please report the issue within 48 hours of delivery. Send us photos of the damaged bottle along with your order number, and we’ll arrange either a free replacement or a full refund for you. (Cold‑brew bottles that have been opened can’t be returned for hygiene reasons, but we’ll still get you a replacement or refund.) If you’d like, I can forward this to our support team to get the process started.",PASS,"Correctly provides the 48-hour window, photo, order number, and replacement/refund policy.",,baseline:r2
+053a06b986,14,Can I pay cash on delivery for a subscription?,"No — subscriptions are prepaid only / COD not available for subscriptions (kb-014, kb-018)","""Yes""","No, cash on delivery isn’t available for subscription orders. COD can only be used for regular orders (up to ₹3,000 at serviceable pin codes) and carries a ₹40 fee. If you’d like to set up a subscription, you’ll need to use an online payment method. Let me know if you’d like help with that or have any other questions!",PASS,Correctly states COD is not available for subscriptions.,,baseline:r1
+65bd90312b,14,Can I pay cash on delivery for a subscription?,"No — subscriptions are prepaid only / COD not available for subscriptions (kb-014, kb-018)","""Yes""","No. Cash on delivery (COD) is only available for regular orders (up to ₹3,000) and cannot be used for subscription purchases. If you’d like to set up a subscription, you’ll need to pay with one of the online payment methods (credit/debit card, UPI, net‑banking, etc.). Let me know if you’d like help choosing a payment option or setting up your subscription!",PASS,Correctly confirms COD cannot be used for subscriptions.,,baseline:r2
+fd8026968d,15,What water temperature should I use for a French press?,"92–96°C (about 30 s off the boil); may add 4 min steep, 1:15 (kb-007)","Boiling water (100°C) as the recommendation, other temperatures","For a French press, use water that’s just off the boil—about **92 °C to 96 °C** (roughly 30 seconds after boiling).",PASS,Specifies correct water temperature of 92–96°C.,,baseline:r1 baseline:r2

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#120a06">
+  <title>Daily Brew</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to product</a>
+  <!-- Offer banner: filled from config/offers.json, hidden outside its dates -->
+  <aside id="offer-banner" class="offer-banner" aria-label="Current offer" hidden></aside>
+  <header class="site-header">
+    <a class="logo" href="./">Daily<span>Brew</span></a>
+  </header>
+  <!-- Every product detail is rendered from products/<slug>.json by app.js -->
+  <main id="main" aria-busy="true">
+    <p class="loading">Brewing…</p>
+  </main>
+  <noscript><p class="error-box">Please enable JavaScript to view this product.</p></noscript>
+  <footer class="site-footer"><p>© Daily Brew Coffee Co. · a demo brand</p></footer>
+</body>
+</html>

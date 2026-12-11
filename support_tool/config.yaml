@@ -1,0 +1,6 @@
+# Support tool settings.
+# today: fixed "current date" so the demo data's flags are stable. Set to null to use the real date.
+# Can also be overridden with the SUPPORT_TODAY env var (YYYY-MM-DD).
+today: "2026-11-28"
+late_after_days: 7          # flag shipped orders not delivered after this many days
+db_path: support_tool/data/support.db

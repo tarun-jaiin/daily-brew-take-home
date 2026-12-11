@@ -1,0 +1,103 @@
+{
+  "slug": "hazelnut-cold-brew",
+  "name": "Daily Brew Hazelnut Cold Brew",
+  "size": "200 ml × 6 pack",
+  "tagline": "Our classic cold brew with a toasty hazelnut finish. Still zero sugar.",
+  "price": 600,
+  "mrp": 660,
+  "currency": "INR",
+  "image": {
+    "src": "images/hazelnut-cold-brew.svg",
+    "alt": "Six dark glass bottles of Daily Brew Hazelnut Cold Brew with a caramel-brown label"
+  },
+  "theme": {
+    "accent": "#e3a55f",
+    "label": "#b97a45",
+    "label_ink": "#fff4e6",
+    "liquid": "#3a1d0b",
+    "label_text": "HAZELNUT"
+  },
+  "brew_story": [
+    {
+      "hour": 0,
+      "title": "Grind & pour",
+      "text": "The same coarse-ground Arabica and cold, filtered water as our Classic."
+    },
+    {
+      "hour": 6,
+      "title": "Slow extraction",
+      "text": "Sixteen cold hours keep it mellow, with none of the bitterness of hot coffee."
+    },
+    {
+      "hour": 12,
+      "title": "Hazelnut finish",
+      "text": "Natural hazelnut flavour is blended in for a toasty, nutty aroma. Still zero added sugar."
+    },
+    {
+      "hour": 16,
+      "title": "Strain & bottle",
+      "text": "Filtered and bottled cold. Dessert taste, no sugar crash."
+    }
+  ],
+  "benefits": [
+    {
+      "title": "Dessert taste, no sugar",
+      "text": "Natural hazelnut flavour gives a sweet, nutty aroma with zero added sugar."
+    },
+    {
+      "title": "Smooth cold brew base",
+      "text": "The same 16-hour slow steep as our Classic, so it's mellow and never bitter."
+    },
+    {
+      "title": "Grab and go",
+      "text": "Ready to drink straight from the fridge. Great over ice or with oat milk."
+    }
+  ],
+  "ingredients": [
+    "Filtered water",
+    "100% Arabica coffee (Chikmagalur, medium roast)",
+    "Natural hazelnut flavour"
+  ],
+  "how_to_serve": [
+    "Keep refrigerated at 2–6°C. Shake well before opening.",
+    "Pour over ice for a nutty iced coffee.",
+    "Mix 1:1 with cold oat or dairy milk for a hazelnut latte.",
+    "Once opened, finish within 7 days."
+  ],
+  "faqs": [
+    {
+      "q": "Does it contain real nuts?",
+      "a": "It uses natural hazelnut flavour and is made in a facility that also handles nuts. If you have a nut allergy, please check with your doctor first."
+    },
+    {
+      "q": "Is there sugar in it?",
+      "a": "No added sugar. The sweetness you notice is from the hazelnut aroma."
+    },
+    {
+      "q": "How much caffeine does it have?",
+      "a": "About 150 mg per 200 ml bottle, the same as our Classic."
+    },
+    {
+      "q": "How long does it last after opening?",
+      "a": "Keep it refrigerated and finish within 7 days of opening."
+    }
+  ],
+  "reviews": [
+    {
+      "name": "Priya N.",
+      "city": "Pune",
+      "rating": 5,
+      "date": "2026-12-02",
+      "verified": true,
+      "text": "Tastes like a cafe hazelnut latte with oat milk, without the sugar crash."
+    },
+    {
+      "name": "Arjun M.",
+      "city": "Hyderabad",
+      "rating": 4,
+      "date": "2026-11-20",
+      "verified": true,
+      "text": "Lovely aroma. A little strong for me black, perfect with milk."
+    }
+  ]
+}

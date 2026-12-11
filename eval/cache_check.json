@@ -1,0 +1,61 @@
+{
+  "threshold": 0.95,
+  "pairs": [
+    {
+      "cached": "How long does the cold brew last after opening?",
+      "new": "After opening, how long does cold brew last?",
+      "should_hit": true,
+      "cosine": 0.991,
+      "hit": true
+    },
+    {
+      "cached": "How do I make cold brew at home?",
+      "new": "How can I make cold brew at home?",
+      "should_hit": true,
+      "cosine": 0.998,
+      "hit": true
+    },
+    {
+      "cached": "What is the price of the Hazelnut Cold Brew pack?",
+      "new": "What's the price of the hazelnut cold brew pack?",
+      "should_hit": true,
+      "cosine": 0.978,
+      "hit": true
+    },
+    {
+      "cached": "What water temperature should I use for a French press?",
+      "new": "Which water temperature is right for a French press?",
+      "should_hit": true,
+      "cosine": 0.965,
+      "hit": true
+    },
+    {
+      "cached": "How long does the cold brew last after opening?",
+      "new": "How long does unopened cold brew last?",
+      "should_hit": false,
+      "cosine": 0.936,
+      "hit": false
+    },
+    {
+      "cached": "What is the price of the Hazelnut Cold Brew pack?",
+      "new": "What is the price of the Classic Cold Brew pack?",
+      "should_hit": false,
+      "cosine": 0.842,
+      "hit": false
+    },
+    {
+      "cached": "How much caffeine is in the cold brew?",
+      "new": "How much caffeine is in the decaf beans?",
+      "should_hit": false,
+      "cosine": 0.81,
+      "hit": false
+    },
+    {
+      "cached": "Can I pay cash on delivery for a subscription?",
+      "new": "Can I pay cash on delivery for a normal order?",
+      "should_hit": false,
+      "cosine": 0.758,
+      "hit": false
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+# For each eval question (same order as questions.txt): KB ids that contain
+# the answer. Retrieval is a "hit" if ANY of them is in the top 3.
+# Empty list = no KB entry answers it (off-topic / unanswerable); excluded from hit rate.
+- {q: 1,  ids: [kb-002]}
+- {q: 2,  ids: [kb-001]}
+- {q: 3,  ids: [kb-003]}
+- {q: 4,  ids: [kb-003]}
+- {q: 5,  ids: []}
+- {q: 6,  ids: [kb-004]}
+- {q: 7,  ids: [kb-001, kb-009]}
+- {q: 8,  ids: [kb-013]}
+- {q: 9,  ids: []}
+- {q: 10, ids: [kb-004]}
+- {q: 11, ids: [kb-005]}
+- {q: 12, ids: [kb-011]}
+- {q: 13, ids: [kb-016]}
+- {q: 14, ids: [kb-014, kb-018]}
+- {q: 15, ids: [kb-007]}

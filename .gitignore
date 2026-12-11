@@ -1,0 +1,29 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# App caches (e.g. answer cache)
+.cache/
+cache/
+*.cache
+*.sqlite-journal
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Generated (rebuilt from CSVs by support_tool/scripts/build_db.py)
+support_tool/data/*.db
+node_modules/
